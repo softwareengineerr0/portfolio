@@ -83,14 +83,6 @@ export function Profile({ id, visible: sectionVisible }: ProfileProps) {
                   sizes="(max-width: 696px) 100vw, 480px"
                   alt={about.photoDescription}
                 />
-                <svg
-                  aria-hidden
-                  className={styles.svg}
-                  data-visible={visible}
-                  viewBox="0 0 136 766"
-                >
-                  <use href="/icons/katakana.svg#katakana-profile" />
-                </svg>
               </div>
             </div>
           </div>

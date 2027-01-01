@@ -6,10 +6,7 @@ import { classes } from '@/lib/style';
 import { VisuallyHidden } from './visually-hidden';
 import styles from './decoder-text.module.css';
 
-const glyphs = [
-  ...'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨー',
-  ...'ラリルレロワヰヱヲンガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポ',
-];
+const glyphs = [...'ABCDEFGHKLMNOPRSTUVXYZ0123456789<>/{}[]=+*#%&$'];
 
 const randomGlyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
 
@@ -21,7 +18,7 @@ type DecoderTextProps = HTMLAttributes<HTMLSpanElement> & {
   delay?: number;
 };
 
-/** Text that starts as random Japanese letters and turns into the real words */
+/** Text that starts as random code symbols and turns into the real words */
 export const DecoderText = memo(function DecoderText({
   text,
   start = true,

@@ -19,8 +19,6 @@ const base = {
   fontStack: 'var(--fontMontserrat), var(--systemFontStack)',
   monoFontStack:
     'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace',
-  japaneseFontStack:
-    'Hiragino Kaku Gothic Pro, Hiragino Sans, Osaka, Meiryo, Noto Sans JP, sans-serif',
   fontWeightRegular: 400,
   fontWeightMedium: 500,
   fontWeightBold: 700,
