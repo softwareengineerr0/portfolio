@@ -1,0 +1,179 @@
+'use client';
+
+import { useReducedMotion, useSpring } from 'motion/react';
+import { useEffect, useRef } from 'react';
+import {
+  AmbientLight,
+  DirectionalLight,
+  LinearSRGBColorSpace,
+  Mesh,
+  MeshPhongMaterial,
+  PerspectiveCamera,
+  Scene,
+  SphereGeometry,
+  UniformsUtils,
+  WebGLRenderer,
+} from 'three';
+import { useTheme } from '@/components/layout/theme-provider';
+import { Transition } from '@/components/ui/transition';
+import { useInViewport } from '@/hooks/use-in-viewport';
+import { media } from '@/lib/style';
+import { cleanRenderer, cleanScene, removeLights } from '@/lib/three';
+import { throttle } from '@/lib/utils';
+import { fragmentShader, vertexShader } from './displacement-sphere-shaders';
+import styles from './displacement-sphere.module.css';
+
+const springConfig = { stiffness: 30, damping: 20, mass: 2 };
+
+type SphereScene = {
+  renderer: WebGLRenderer;
+  camera: PerspectiveCamera;
+  scene: Scene;
+  sphere: Mesh;
+  time: { value: number };
+};
+
+function createSphereScene(canvas: HTMLCanvasElement): SphereScene {
+  const renderer = new WebGLRenderer({
+    canvas,
+    antialias: false,
+    alpha: true,
+    powerPreference: 'high-performance',
+    failIfMajorPerformanceCaveat: true,
+  });
+  renderer.setPixelRatio(1);
+  renderer.outputColorSpace = LinearSRGBColorSpace;
+
+  const camera = new PerspectiveCamera(54, 1, 0.1, 100);
+  camera.position.z = 52;
+
+  const time = { value: 0 };
+  const material = new MeshPhongMaterial();
+  material.onBeforeCompile = shader => {
+    shader.uniforms = UniformsUtils.merge([shader.uniforms]);
+    shader.uniforms.time = time;
+    shader.vertexShader = vertexShader;
+    shader.fragmentShader = fragmentShader;
+  };
+
+  const sphere = new Mesh(new SphereGeometry(32, 128, 128), material);
+  const scene = new Scene();
+  scene.add(sphere);
+
+  return { renderer, camera, scene, sphere, time };
+}
+
+/** The moving 3D ball behind the name on the home page */
+export function DisplacementSphere() {
+  const { theme } = useTheme();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneRef = useRef<SphereScene>(null);
+  const reduceMotion = useReducedMotion();
+  const inViewport = useInViewport(canvasRef);
+  const rotationX = useSpring(0, springConfig);
+  const rotationY = useSpring(0, springConfig);
+
+  // Build the scene once, and keep it the right size
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    let current: SphereScene;
+
+    try {
+      current = createSphereScene(canvasRef.current);
+    } catch {
+      // This device can't show 3D. The page works fine without the sphere.
+      return;
+    }
+
+    sceneRef.current = current;
+    const { renderer, camera, scene, sphere } = current;
+
+    const handleResize = () => {
+      const width = window.innerWidth;
+      const height = window.innerHeight * 1.3;
+      renderer.setSize(width, height);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+
+      if (width <= media.mobile) sphere.position.set(14, 10, 0);
+      else if (width <= media.tablet) sphere.position.set(18, 14, 0);
+      else sphere.position.set(22, 16, 0);
+
+      renderer.render(scene, camera);
+    };
+
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      cleanScene(scene);
+      cleanRenderer(renderer);
+      sceneRef.current = null;
+    };
+  }, []);
+
+  // Lights are softer in dark mode and brighter in light mode
+  useEffect(() => {
+    const current = sceneRef.current;
+    if (!current) return;
+
+    const isLight = theme === 'light';
+    const sun = new DirectionalLight(0xffffff, isLight ? 1.8 : 2);
+    const ambient = new AmbientLight(0xffffff, isLight ? 2.7 : 0.4);
+    sun.position.set(100, 100, 200);
+
+    current.scene.add(sun, ambient);
+    current.renderer.render(current.scene, current.camera);
+
+    return () => removeLights([sun, ambient]);
+  }, [theme]);
+
+  // Turn the sphere a little towards the mouse
+  useEffect(() => {
+    if (reduceMotion || !inViewport) return;
+
+    const handleMouseMove = throttle((event: MouseEvent) => {
+      rotationX.set(event.clientY / window.innerHeight / 2);
+      rotationY.set(event.clientX / window.innerWidth / 2);
+    }, 100);
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, [inViewport, reduceMotion, rotationX, rotationY]);
+
+  // Draw it again and again, but only while it is on screen
+  useEffect(() => {
+    if (reduceMotion || !inViewport) return;
+    let frame = 0;
+
+    const animate = (now: number) => {
+      frame = requestAnimationFrame(animate);
+      const current = sceneRef.current;
+      if (!current) return;
+
+      const { renderer, scene, camera, sphere, time } = current;
+      time.value = 0.00005 * now;
+      sphere.rotation.x = rotationX.get();
+      sphere.rotation.y = rotationY.get();
+      sphere.rotation.z += 0.001;
+      renderer.render(scene, camera);
+    };
+
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, [inViewport, reduceMotion, rotationX, rotationY]);
+
+  return (
+    <Transition in timeout={3000}>
+      {({ visible }) => (
+        <canvas
+          aria-hidden
+          className={styles.canvas}
+          data-visible={visible}
+          ref={canvasRef}
+        />
+      )}
+    </Transition>
+  );
+}

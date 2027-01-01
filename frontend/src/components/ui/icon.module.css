@@ -1,0 +1,7 @@
+@layer theme, base, components, layout, utilities;
+
+@layer components {
+  .icon {
+    fill: currentColor;
+  }
+}

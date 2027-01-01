@@ -1,0 +1,61 @@
+@layer theme, base, components, layout, utilities;
+
+@layer layout {
+  .page {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: var(--space4XL) var(--spaceOuter);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    max-width: 480px;
+    width: 100%;
+  }
+
+  .title,
+  .subheading,
+  .description,
+  .button {
+    opacity: 0;
+    transition-property: opacity;
+    transition-timing-function: var(--bezierFastoutSlowin);
+    transition-duration: var(--durationXL);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: transform, opacity;
+      transform: translate3d(0, var(--spaceL), 0);
+    }
+
+    &[data-visible='true'] {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  .title {
+    margin-bottom: var(--spaceM);
+    transition-delay: 0.1s;
+  }
+
+  .subheading {
+    padding-bottom: var(--spaceL);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--textLight);
+    transition-delay: 0.2s;
+  }
+
+  .description {
+    padding-bottom: var(--spaceL);
+    transition-delay: 0.3s;
+  }
+
+  .button {
+    align-self: flex-start;
+    transition-delay: 0.4s;
+  }
+}

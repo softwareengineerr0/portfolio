@@ -1,0 +1,8 @@
+@layer theme, base, components, layout, utilities;
+
+@layer components {
+  .textarea {
+    resize: none;
+    overflow: hidden;
+  }
+}
