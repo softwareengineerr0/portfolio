@@ -1,0 +1,24 @@
+@layer theme, base, components, layout, utilities;
+
+@layer layout {
+  .main {
+    width: 100%;
+    position: relative;
+  }
+
+  .skip {
+    isolation: isolate;
+    color: var(--background);
+    z-index: var(--zIndex4);
+
+    &:focus {
+      padding: var(--spaceS) var(--spaceM);
+      position: fixed;
+      top: var(--spaceM);
+      left: var(--spaceM);
+      font-weight: var(--fontWeightMedium);
+      line-height: 1;
+      background-color: var(--primary);
+    }
+  }
+}

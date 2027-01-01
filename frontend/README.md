@@ -1,6 +1,6 @@
 # Frontend
 
-The website part of my portfolio, built with Next.js, TypeScript and Tailwind CSS.
+The website part of my portfolio, built with Next.js, TypeScript, CSS Modules, Motion and Three.js.
 
 ## Run it
 
@@ -9,15 +9,33 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. The contact form also needs the backend, see `backend/README.md`.
 
-## Other commands
+## Change the content
 
-- `npm run build` makes the final version
-- `npm run start` runs the final version
-- `npm run lint` checks the code for mistakes
+| What | Where |
+| --- | --- |
+| Name, menu and links | `src/content/site.ts` |
+| About text | `src/content/about.ts` |
+| Projects | `src/content/projects.ts` |
+| Articles | `src/content/articles` |
+| Your photo | `src/assets/images/profile.jpg` |
+| Project screenshots | `src/assets/images/projects` |
+| Colours, font sizes and spacing | `src/lib/theme.ts` |
+
+Keep the same file names when you replace a picture. Good sizes are 2560 x 1600 for a laptop, 750 x 1624 for a phone and 960 x 1280 for your photo.
 
 ## Folders
 
 - `src/app` has the pages
-- `public` has images and other files
+- `src/components/ui` has small parts, like buttons and text
+- `src/components/layout` has the menu, footer and dark mode
+- `src/components/sections` has the big parts of each page
+- `src/components/three` has the 3D ball and devices
+- `src/hooks` and `src/lib` have helper code
+
+## Other commands
+
+- `npm run build` makes the final version
+- `npm run lint` checks the code for mistakes
+- `npm run typecheck` checks the TypeScript types
