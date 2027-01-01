@@ -11,6 +11,7 @@ import { Section } from '@/components/ui/section';
 import { Text } from '@/components/ui/text';
 import { Transition } from '@/components/ui/transition';
 import { about } from '@/content/about';
+import { useScrollToHash } from '@/hooks/use-scroll-to-hash';
 import styles from './profile.module.css';
 
 type ProfileProps = { id: string; visible: boolean };
@@ -18,6 +19,7 @@ type ProfileProps = { id: string; visible: boolean };
 /** The About part of the home page */
 export function Profile({ id, visible: sectionVisible }: ProfileProps) {
   const [focused, setFocused] = useState(false);
+  const scrollToHash = useScrollToHash();
   const titleId = `${id}-title`;
 
   return (
@@ -60,7 +62,11 @@ export function Profile({ id, visible: sectionVisible }: ProfileProps) {
                 secondary
                 className={styles.button}
                 data-visible={visible}
-                href="/contact"
+                href="/#contact"
+                onClick={event => {
+                  event.preventDefault();
+                  scrollToHash('#contact');
+                }}
                 icon="send"
               >
                 Send me a message

@@ -15,7 +15,7 @@ export const navLinks = [
   { label: 'Projects', href: '/#project-1' },
   { label: 'About', href: '/#about' },
   { label: 'Education', href: '/#education' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'Contact', href: '/#contact' },
 ];
 
 /** The icons in the menu. `icon` is the name of a picture in public/icons/icons.svg */

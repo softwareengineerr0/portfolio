@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Footer } from '@/components/layout/footer';
 import { Button } from '@/components/ui/button';
 import { DecoderText } from '@/components/ui/decoder-text';
 import { Divider } from '@/components/ui/divider';
@@ -28,7 +27,12 @@ const getDelay = (duration: string, offset = '0ms', multiplier = 1) =>
     delay: numToMs(Math.round(msToNum(offset) + msToNum(duration) * multiplier)),
   });
 
-export function ContactForm() {
+type ContactFormProps = { id: string; visible: boolean };
+
+/** The Contact part of the home page */
+export function ContactForm({ id, visible }: ContactFormProps) {
+  const [focused, setFocused] = useState(false);
+  const titleId = `${id}-title`;
   const email = useFormInput();
   const message = useFormInput();
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
@@ -54,15 +58,27 @@ export function ContactForm() {
   };
 
   return (
-    <Section className={styles.contact}>
-      <Transition unmount in={status !== 'sent'} timeout={1600}>
+    <Section
+      className={styles.contact}
+      onFocus={() => setFocused(true)}
+      as="section"
+      id={id}
+      aria-labelledby={titleId}
+      tabIndex={-1}
+    >
+      <Transition
+        unmount={status === 'sent'}
+        in={(visible || focused) && status !== 'sent'}
+        timeout={1600}
+      >
         {({ status: step }) => (
           <form className={styles.form} onSubmit={handleSubmit}>
             <Heading
               className={styles.title}
               data-status={step}
               level={3}
-              as="h1"
+              as="h2"
+              id={titleId}
               style={getDelay(durationXS, durationS, 0.3)}
             >
               <DecoderText text="Say hello" start={step !== 'exited'} delay={300} />
@@ -134,7 +150,7 @@ export function ContactForm() {
           <div className={styles.complete} role="status">
             <Heading
               level={3}
-              as="h2"
+              as="h3"
               className={styles.completeTitle}
               data-status={step}
             >
@@ -149,21 +165,9 @@ export function ContactForm() {
             >
               Thank you! I’ll get back to you soon.
             </Text>
-            <Button
-              secondary
-              iconHoverShift
-              className={styles.completeButton}
-              data-status={step}
-              style={getDelay(durationM)}
-              href="/"
-              icon="chevron-right"
-            >
-              Back to homepage
-            </Button>
           </div>
         )}
       </Transition>
-      <Footer className={styles.footer} />
     </Section>
   );
 }
