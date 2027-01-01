@@ -60,7 +60,12 @@ export function PhoneMenu({ currentIndex, onNavigate }: PhoneMenuProps) {
 
         circles[index].style.transform = transform;
         links[index].style.transform = transform;
-        links[index].style.opacity = String(clamp((place - 0.45) * 2.6, 0, 1));
+        // The glass appears first, and then its edge and the word
+        links[index].style.opacity = String(clamp(place * 8, 0, 1));
+        links[index].style.setProperty(
+          '--free',
+          clamp((place - 0.5) * 2.6, 0, 1).toFixed(3),
+        );
         necks[index].setAttribute(
           'd',
           getLiquidNeck({ x: 0, y: 0, radius: buttonRadius }, { x, y, radius }, reach),
@@ -138,6 +143,7 @@ export function PhoneMenu({ currentIndex, onNavigate }: PhoneMenuProps) {
     <div className={styles.menu} data-open={open}>
       <div aria-hidden className={styles.backdrop} onClick={() => setOpen(false)} />
       <div className={styles.anchor}>
+        {/* One soft colour for the button, the drops and the liquid between them */}
         <svg aria-hidden className={styles.liquid} width="1" height="1" ref={svgRef}>
           {navLinks.map(({ label }) => (
             <g key={label}>
@@ -145,6 +151,7 @@ export function PhoneMenu({ currentIndex, onNavigate }: PhoneMenuProps) {
               <circle r={dropRadius} />
             </g>
           ))}
+          <circle r={buttonRadius} />
         </svg>
         <nav id="phone-menu" aria-label="Menu" inert={!open} ref={listRef}>
           {navLinks.map(({ label, href, icon }, index) => (
@@ -156,8 +163,10 @@ export function PhoneMenu({ currentIndex, onNavigate }: PhoneMenuProps) {
               aria-current={index === currentIndex ? 'location' : undefined}
               onClick={event => handleClick(event, index)}
             >
-              <Icon icon={icon} size={23} />
-              {label}
+              <span className={styles.label}>
+                <Icon icon={icon} size={23} />
+                {label}
+              </span>
             </NextLink>
           ))}
         </nav>
