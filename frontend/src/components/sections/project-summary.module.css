@@ -110,6 +110,15 @@
     }
   }
 
+  /* On the left side it stays away from the text */
+  .summary[data-alternate='true'] &[data-device='laptop'] {
+    @media (min-width: 1041px) {
+      --width: 158%;
+
+      left: -11%;
+    }
+  }
+
   &[data-device='phone'] {
     --width: 116%;
     --aspectRatio: 7 / 10;
@@ -139,53 +148,24 @@
   }
 }
 
+/* A click on the laptop opens the project */
+.modelLink {
+  position: absolute;
+  z-index: var(--zIndex1);
+  inset: 16% 23% 31%;
+  border-radius: var(--spaceM);
+}
+
+.video {
+  width: 100%;
+}
+
 .loader {
   opacity: 0;
   transition: opacity 400ms ease 1000ms;
 
   &[data-visible='true'] {
     opacity: 1;
-  }
-}
-
-.svg {
-  opacity: 0;
-  transition: opacity 1200ms ease 1400ms;
-  fill: var(--textTitle);
-
-  &[data-visible='true'] {
-    opacity: var(--opacity);
-  }
-
-  &[data-device='laptop'] {
-    position: absolute;
-    width: 100%;
-    right: -36%;
-    bottom: 24%;
-    transform: translateY(50%);
-
-    @media (max-width: 1040px) {
-      width: 80%;
-      right: -10%;
-      bottom: 18%;
-    }
-
-    @media (max-width: 696px) {
-      right: 0;
-    }
-  }
-
-  &[data-device='phone'] {
-    position: absolute;
-    bottom: 23%;
-    transform: translateY(50%);
-    width: 100%;
-    transition-delay: 800ms;
-
-    @media (max-width: 1040px) {
-      width: 80%;
-      bottom: 23%;
-    }
   }
 }
 
@@ -257,7 +237,11 @@
   }
 }
 
-.button {
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spaceM) var(--spaceL);
+  align-items: center;
   transition-property: opacity;
   transition-timing-function: var(--bezierFastoutSlowin);
   transition-duration: var(--durationXL);

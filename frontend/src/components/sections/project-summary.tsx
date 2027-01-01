@@ -1,21 +1,21 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useState } from 'react';
-import { useTheme } from '@/components/layout/theme-provider';
 import { deviceModels } from '@/components/three/device-models';
 import type { ModelDevice } from '@/components/three/model';
 import { Button } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
 import { Heading } from '@/components/ui/heading';
-import { Image } from '@/components/ui/image';
 import { Loader } from '@/components/ui/loader';
+import { ScreenRecording } from '@/components/ui/screen-recording';
 import { Section } from '@/components/ui/section';
 import { Text } from '@/components/ui/text';
 import { Transition } from '@/components/ui/transition';
 import type { Project } from '@/content/projects';
 import { useWindowSize } from '@/hooks/use-window-size';
-import { cssProps, media } from '@/lib/style';
+import { media } from '@/lib/style';
 import styles from './project-summary.module.css';
 
 const Model = dynamic(
@@ -67,14 +67,7 @@ export function ProjectSummary({
                 visible={visible}
               />
             );
-            const preview = (
-              <Preview
-                key="preview"
-                device={project.device}
-                title={project.title}
-                visible={visible}
-              />
-            );
+            const preview = <Preview key="preview" project={project} visible={visible} />;
             return deviceFirst ? [preview, details] : [details, preview];
           }}
         </Transition>
@@ -116,7 +109,7 @@ function Details({ number, project, titleId, visible }: DetailsProps) {
       <Text className={styles.description} data-visible={visible} as="p">
         {project.description}
       </Text>
-      <div className={styles.button} data-visible={visible}>
+      <div className={styles.buttons} data-visible={visible}>
         <Button
           iconHoverShift
           href={`/projects/${project.slug}`}
@@ -125,16 +118,27 @@ function Details({ number, project, titleId, visible }: DetailsProps) {
         >
           View project
         </Button>
+        {project.link && (
+          <Button
+            secondary
+            iconHoverShift
+            href={project.link.href}
+            icon="chevron-right"
+            aria-label={`${project.link.label}: ${project.title} (opens a new tab)`}
+          >
+            {project.link.label}
+          </Button>
+        )}
       </div>
     </div>
   );
 }
 
-type PreviewProps = { device: Project['device']; title: string; visible: boolean };
+type PreviewProps = { project: Project; visible: boolean };
 
 function getModelDevices(device: Project['device']): ModelDevice[] {
   if (device.type === 'laptop') {
-    return [{ ...deviceModels.laptop, screen: device.screens[0] }];
+    return [{ ...deviceModels.laptop, screen: device.screens[0], video: device.video }];
   }
   return [
     { ...deviceModels.phone, screen: device.screens[0], position: [-0.6, 1.1, 0] },
@@ -142,7 +146,8 @@ function getModelDevices(device: Project['device']): ModelDevice[] {
   ];
 }
 
-function Preview({ device, title, visible }: PreviewProps) {
+function Preview({ project, visible }: PreviewProps) {
+  const { device, link, slug, title } = project;
   const [modelStatus, setModelStatus] = useState<'loading' | 'ready' | 'failed'>(
     'loading',
   );
@@ -150,24 +155,19 @@ function Preview({ device, title, visible }: PreviewProps) {
   const [wasVisible, setWasVisible] = useState(false);
   if (visible && !wasVisible) setWasVisible(true);
 
-  const { theme } = useTheme();
   const isLaptop = device.type === 'laptop';
-  const alt = `Screenshot of ${title}`;
+  const alt = device.type === 'laptop' ? device.alt : `Screenshots of ${title}`;
 
   return (
     <div className={styles.preview}>
-      <svg
-        aria-hidden
-        className={styles.svg}
-        data-device={device.type}
-        data-visible={visible && modelStatus === 'ready'}
-        style={cssProps({ opacity: theme === 'light' ? 0.7 : 1 })}
-        viewBox="0 0 751 136"
-      >
-        <use href="/icons/katakana.svg#katakana-project" />
-      </svg>
       {modelStatus === 'failed' ? (
-        <Image src={device.screens[0]} alt={alt} sizes="(max-width: 1040px) 80vw, 40vw" />
+        <ScreenRecording
+          className={styles.video}
+          screen={device.screens[0]}
+          video={device.type === 'laptop' ? device.video : undefined}
+          alt={alt}
+          sizes="(max-width: 1040px) 80vw, 40vw"
+        />
       ) : (
         <div className={styles.model} data-device={device.type}>
           {modelStatus === 'loading' && (
@@ -185,6 +185,16 @@ function Preview({ device, title, visible }: PreviewProps) {
                   : '(max-width: 1040px) 30vw, 20vw'
               }
               onLoad={setModelStatus}
+            />
+          )}
+          {isLaptop && modelStatus === 'ready' && (
+            <Link
+              className={styles.modelLink}
+              href={link?.href ?? `/projects/${slug}`}
+              aria-label={
+                link ? `${title}: open the live website` : `${title}: see the project`
+              }
+              {...(link && { target: '_blank', rel: 'noopener noreferrer' })}
             />
           )}
         </div>

@@ -5,6 +5,7 @@ import { Footer } from '@/components/layout/footer';
 import { Button } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
 import { Image } from '@/components/ui/image';
+import { ScreenRecording } from '@/components/ui/screen-recording';
 import { Section } from '@/components/ui/section';
 import { Text } from '@/components/ui/text';
 import { Transition } from '@/components/ui/transition';
@@ -70,22 +71,28 @@ export function ProjectPage({ project }: { project: Project }) {
               data-width="l"
               data-screens={device.type}
             >
-              {device.screens.map((screen, index) => (
-                <div className={styles.image} key={screen.src}>
-                  <Image
-                    reveal
-                    eager={index === 0}
-                    delay={300}
-                    src={screen}
-                    alt={`Screenshot ${index + 1} of ${title}`}
-                    sizes={
-                      device.type === 'laptop'
-                        ? '(max-width: 696px) 100vw, (max-width: 1040px) 90vw, 80vw'
-                        : '(max-width: 696px) 50vw, 375px'
-                    }
-                  />
-                </div>
-              ))}
+              {device.type === 'laptop' ? (
+                <ScreenRecording
+                  reveal
+                  screen={device.screens[0]}
+                  video={device.video}
+                  alt={device.alt}
+                  sizes="(max-width: 696px) 100vw, (max-width: 1040px) 90vw, 80vw"
+                />
+              ) : (
+                device.screens.map((screen, index) => (
+                  <div className={styles.image} key={screen.src}>
+                    <Image
+                      reveal
+                      eager={index === 0}
+                      delay={300}
+                      src={screen}
+                      alt={`Screenshot ${index + 1} of ${title}`}
+                      sizes="(max-width: 696px) 50vw, 375px"
+                    />
+                  </div>
+                ))
+              )}
             </div>
           </Section>
         </section>
