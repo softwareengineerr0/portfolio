@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { Navbar } from '@/components/layout/navbar';
+import { SoundEffects } from '@/components/layout/sound-effects';
 import { ThemeProvider } from '@/components/layout/theme-provider';
 import { SkipLink } from '@/components/ui/visually-hidden';
 import { site } from '@/content/site';
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="main-content" className={styles.main} tabIndex={-1}>
             {children}
           </main>
+          <SoundEffects />
         </ThemeProvider>
       </body>
     </html>
