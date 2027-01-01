@@ -10,6 +10,7 @@
   width: 100%;
 
   @media (max-width: 696px) {
+    min-height: 76svh;
     padding-top: 0;
   }
 }

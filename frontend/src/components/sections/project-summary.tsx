@@ -14,8 +14,6 @@ import { Section } from '@/components/ui/section';
 import { Text } from '@/components/ui/text';
 import { Transition } from '@/components/ui/transition';
 import type { Project } from '@/content/projects';
-import { useWindowSize } from '@/hooks/use-window-size';
-import { media } from '@/lib/style';
 import styles from './project-summary.module.css';
 
 const Model = dynamic(
@@ -40,9 +38,7 @@ export function ProjectSummary({
   alternate,
 }: ProjectSummaryProps) {
   const [focused, setFocused] = useState(false);
-  const { width } = useWindowSize();
   const titleId = `${id}-title`;
-  const deviceFirst = alternate || width <= media.tablet;
 
   return (
     <Section
@@ -57,26 +53,17 @@ export function ProjectSummary({
     >
       <div className={styles.content}>
         <Transition in={sectionVisible || focused}>
-          {({ visible }) => {
-            const details = (
+          {({ visible }) => (
+            <>
               <Details
-                key="details"
                 number={number}
                 project={project}
                 titleId={titleId}
                 visible={visible}
               />
-            );
-            const preview = (
-              <Preview
-                key="preview"
-                number={number}
-                project={project}
-                visible={visible}
-              />
-            );
-            return deviceFirst ? [preview, details] : [details, preview];
-          }}
+              <Preview number={number} project={project} visible={visible} />
+            </>
+          )}
         </Transition>
       </div>
     </Section>

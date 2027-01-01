@@ -15,20 +15,20 @@
 
   @media (max-width: 1040px) {
     height: auto;
-    margin: var(--space3XL) 0;
+    max-height: none;
+    margin: 0;
+    padding-top: var(--space4XL);
   }
 
+  /* The space at the top keeps the title away from the logo */
   @media (max-width: 696px) {
-    padding-bottom: var(--space4XL);
-    margin-bottom: 0;
+    margin: 0;
+    padding-top: 104px;
+    padding-bottom: var(--spaceL);
   }
 
   &[data-first='true'] {
     margin-top: 0;
-
-    @media (max-width: 1040px) {
-      margin-top: 0;
-    }
   }
 }
 
@@ -51,14 +51,14 @@
     --textColumnWidth: 40%;
   }
 
+  /* On small screens everything is in one column: text, device, buttons */
   @media (max-width: 1040px) {
     .summary[data-alternate='true'] & {
       grid-template-columns: 100%;
     }
 
     grid-template-columns: 100%;
-    flex-direction: column-reverse;
-    height: auto;
+    justify-items: center;
   }
 }
 
@@ -66,12 +66,24 @@
   z-index: var(--zIndex1);
   position: relative;
 
+  .summary[data-alternate='true'] & {
+    order: 1;
+  }
+
+  /* The parts of the text join the column, so the device can go between them */
   @media (max-width: 1040px) {
-    flex: 0 0 auto;
-    max-width: 410px;
-    grid-row: 2;
-    grid-column: 1;
-    justify-self: center;
+    display: contents;
+  }
+}
+
+.index,
+.title,
+.description,
+.buttons {
+  @media (max-width: 1040px) {
+    z-index: var(--zIndex1);
+    width: 100%;
+    max-width: 480px;
   }
 }
 
@@ -83,6 +95,10 @@
   justify-content: center;
   height: 100%;
   width: 100%;
+
+  @media (max-width: 1040px) {
+    order: 1;
+  }
 }
 
 .model {
@@ -105,8 +121,9 @@
     @media (max-width: 1040px) {
       --width: 140%;
 
-      top: 10%;
+      top: 0;
       left: 0;
+      margin-block: -9% -17%;
     }
   }
 
@@ -246,10 +263,16 @@
 }
 
 .buttons {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: var(--spaceM) var(--spaceL);
   align-items: center;
+
+  @media (max-width: 1040px) {
+    order: 2;
+  }
+
   transition-property: opacity;
   transition-timing-function: var(--bezierFastoutSlowin);
   transition-duration: var(--durationXL);

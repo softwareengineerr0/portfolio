@@ -26,7 +26,6 @@
   @media (max-width: 1040px) {
     max-width: 600px;
     grid-template-columns: 100%;
-    row-gap: var(--space2XL);
   }
 }
 
@@ -37,11 +36,21 @@
     position: sticky;
     top: var(--space5XL);
   }
+
+  /* On small screens: the title with the line below it, the list and then the CV */
+  @media (max-width: 1040px) {
+    display: contents;
+  }
 }
 
 .tag {
   width: var(--space4XL);
   margin-bottom: var(--spaceXL);
+
+  @media (max-width: 1040px) {
+    order: -1;
+    margin-bottom: var(--spaceL);
+  }
 }
 
 .title,
@@ -57,10 +66,25 @@
 
 .title {
   margin-bottom: var(--spaceM);
+
+  @media (max-width: 1040px) {
+    order: -2;
+  }
 }
 
 .intro {
   margin-bottom: var(--spaceXL);
+
+  @media (max-width: 1040px) {
+    margin-bottom: var(--space2XL);
+  }
+}
+
+.cv {
+  @media (max-width: 1040px) {
+    order: 1;
+    margin-top: var(--space2XL);
+  }
 }
 
 /* A little light around the button, and the arrow moves down on hover */

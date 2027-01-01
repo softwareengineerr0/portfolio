@@ -54,6 +54,11 @@
   align-items: flex-start;
   margin-bottom: 40px;
   transform: translate3d(0, 0, 0);
+
+  /* On small screens: the label, the text, the photo and then the button */
+  @media (max-width: 1040px) {
+    display: contents;
+  }
 }
 
 .title {
@@ -127,7 +132,9 @@
   align-items: center;
 
   @media (max-width: 1040px) {
-    margin-top: 30px;
+    order: -1;
+    margin-top: 0;
+    margin-bottom: var(--spaceXL);
   }
 }
 
@@ -158,6 +165,11 @@
 
   position: relative;
   width: 100%;
+
+  @media (max-width: 1040px) {
+    order: 1;
+    margin-bottom: var(--spaceXL);
+  }
 
   [data-theme='light'] & {
     --glow: 0.65;
@@ -205,6 +217,11 @@
 }
 
 .button {
+  @media (max-width: 1040px) {
+    order: 2;
+    justify-self: start;
+  }
+
   opacity: 0;
   transition: opacity var(--durationXL) ease var(--durationL);
 

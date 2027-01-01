@@ -109,8 +109,14 @@ export function DisplacementSphere() {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
 
-      if (width <= media.mobile) sphere.position.set(14, 10, 0);
-      else if (width <= media.tablet) sphere.position.set(18, 14, 0);
+      // On small screens it is a smaller shape in the top right corner, above the name
+      const isPhone = width <= media.mobile;
+      const isSmall = width <= media.tablet;
+      renderer.setPixelRatio(isPhone ? Math.min(window.devicePixelRatio, 2) : 1);
+      sphere.scale.setScalar(isPhone ? 0.38 : isSmall ? 0.55 : 1);
+
+      if (isPhone) sphere.position.set(8, 20.5, 0);
+      else if (isSmall) sphere.position.set(15, 19, 0);
       else sphere.position.set(22, 16, 0);
 
       renderer.render(scene, camera);
