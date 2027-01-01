@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { deviceModels } from '@/components/three/device-models';
 import type { ModelDevice } from '@/components/three/model';
 import { Button } from '@/components/ui/button';
@@ -67,7 +67,14 @@ export function ProjectSummary({
                 visible={visible}
               />
             );
-            const preview = <Preview key="preview" project={project} visible={visible} />;
+            const preview = (
+              <Preview
+                key="preview"
+                number={number}
+                project={project}
+                visible={visible}
+              />
+            );
             return deviceFirst ? [preview, details] : [details, preview];
           }}
         </Transition>
@@ -134,47 +141,68 @@ function Details({ number, project, titleId, visible }: DetailsProps) {
   );
 }
 
-type PreviewProps = { project: Project; visible: boolean };
+type PreviewProps = { number: number; project: Project; visible: boolean };
 
 function getModelDevices(device: Project['device']): ModelDevice[] {
   if (device.type === 'laptop') {
-    return [{ ...deviceModels.laptop, screen: device.screens[0], video: device.video }];
+    const [{ image, video }] = device.screens;
+    return [{ ...deviceModels.laptop, screen: image, video }];
   }
+  const [back, front] = device.screens;
   return [
-    { ...deviceModels.phone, screen: device.screens[0], position: [-0.6, 1.1, 0] },
-    { ...deviceModels.phone, screen: device.screens[1], position: [0.6, -0.5, 0.3] },
+    {
+      ...deviceModels.phone,
+      screen: back.image,
+      video: back.video,
+      position: [-0.6, 1.1, 0],
+    },
+    {
+      ...deviceModels.phone,
+      screen: front.image,
+      video: front.video,
+      position: [0.6, -0.5, 0.3],
+    },
   ];
 }
 
-function Preview({ project, visible }: PreviewProps) {
+function Preview({ number, project, visible }: PreviewProps) {
   const { device, link, slug, title } = project;
   const [modelStatus, setModelStatus] = useState<'loading' | 'ready' | 'failed'>(
     'loading',
   );
   // Keep the 3D picture on the page after it was shown once
+  const [prepared, setPrepared] = useState(false);
   const [wasVisible, setWasVisible] = useState(false);
   if (visible && !wasVisible) setWasVisible(true);
 
   const isLaptop = device.type === 'laptop';
-  const alt = device.type === 'laptop' ? device.alt : `Screenshots of ${title}`;
+  const { alt } = device;
+
+  // Get the 3D devices ready one by one while the visitor looks at the first screen,
+  // so scrolling stays smooth later
+  useEffect(() => {
+    const timer = window.setTimeout(() => setPrepared(true), 2000 + number * 700);
+    return () => clearTimeout(timer);
+  }, [number]);
 
   return (
     <div className={styles.preview}>
       {modelStatus === 'failed' ? (
         <ScreenRecording
           className={styles.video}
-          screen={device.screens[0]}
-          video={device.type === 'laptop' ? device.video : undefined}
+          data-device={device.type}
+          {...device.screens[0]}
           alt={alt}
-          sizes="(max-width: 1040px) 80vw, 40vw"
+          sizes={isLaptop ? '(max-width: 1040px) 80vw, 40vw' : '260px'}
         />
       ) : (
         <div className={styles.model} data-device={device.type}>
           {modelStatus === 'loading' && (
             <Loader center className={styles.loader} data-visible={visible} />
           )}
-          {wasVisible && (
+          {(prepared || wasVisible) && (
             <Model
+              show={visible}
               alt={alt}
               devices={getModelDevices(device)}
               cameraDistance={isLaptop ? 8 : 11.5}
@@ -187,7 +215,7 @@ function Preview({ project, visible }: PreviewProps) {
               onLoad={setModelStatus}
             />
           )}
-          {isLaptop && modelStatus === 'ready' && (
+          {modelStatus === 'ready' && (
             <Link
               className={styles.modelLink}
               href={link?.href ?? `/projects/${slug}`}

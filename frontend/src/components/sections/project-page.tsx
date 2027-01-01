@@ -71,28 +71,21 @@ export function ProjectPage({ project }: { project: Project }) {
               data-width="l"
               data-screens={device.type}
             >
-              {device.type === 'laptop' ? (
-                <ScreenRecording
-                  reveal
-                  screen={device.screens[0]}
-                  video={device.video}
-                  alt={device.alt}
-                  sizes="(max-width: 696px) 100vw, (max-width: 1040px) 90vw, 80vw"
-                />
-              ) : (
-                device.screens.map((screen, index) => (
-                  <div className={styles.image} key={screen.src}>
-                    <Image
-                      reveal
-                      eager={index === 0}
-                      delay={300}
-                      src={screen}
-                      alt={`Screenshot ${index + 1} of ${title}`}
-                      sizes="(max-width: 696px) 50vw, 375px"
-                    />
-                  </div>
-                ))
-              )}
+              {device.screens.map(({ image, video }, index) => (
+                <div className={styles.image} key={image.src}>
+                  <ScreenRecording
+                    reveal
+                    image={image}
+                    video={video}
+                    alt={index === 0 ? device.alt : ''}
+                    sizes={
+                      device.type === 'laptop'
+                        ? '(max-width: 696px) 100vw, (max-width: 1040px) 90vw, 80vw'
+                        : '(max-width: 696px) 50vw, 375px'
+                    }
+                  />
+                </div>
+              ))}
             </div>
           </Section>
         </section>

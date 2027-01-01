@@ -148,16 +148,24 @@
   }
 }
 
-/* A click on the laptop opens the project */
+/* A click on the device opens the project */
 .modelLink {
   position: absolute;
   z-index: var(--zIndex1);
   inset: 16% 23% 31%;
   border-radius: var(--spaceM);
+
+  .model[data-device='phone'] & {
+    inset: 12% 20%;
+  }
 }
 
 .video {
   width: 100%;
+
+  &[data-device='phone'] {
+    max-width: 260px;
+  }
 }
 
 .loader {

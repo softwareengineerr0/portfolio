@@ -2,32 +2,32 @@
 
 import { useReducedMotion } from 'motion/react';
 import type { StaticImageData } from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type HTMLAttributes } from 'react';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useInViewport } from '@/hooks/use-in-viewport';
 import { classes } from '@/lib/style';
 import { Image } from './image';
 import styles from './screen-recording.module.css';
 
-type ScreenRecordingProps = {
+type ScreenRecordingProps = HTMLAttributes<HTMLDivElement> & {
   /** The still picture, shown until the video plays */
-  screen: StaticImageData;
+  image: StaticImageData;
   video?: string;
   /** Describe what happens for people who can't see it */
   alt: string;
   sizes?: string;
   reveal?: boolean;
-  className?: string;
 };
 
 /** A silent screen video with a pause button. It only plays while you can see it. */
 export function ScreenRecording({
-  screen,
+  image,
   video,
   alt,
   sizes,
   reveal,
   className,
+  ...rest
 }: ScreenRecordingProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -47,8 +47,8 @@ export function ScreenRecording({
   }, [wanted, inViewport]);
 
   return (
-    <div className={classes(styles.recording, className)} ref={containerRef}>
-      <Image reveal={reveal} delay={300} eager src={screen} alt={alt} sizes={sizes} />
+    <div className={classes(styles.recording, className)} ref={containerRef} {...rest}>
+      <Image reveal={reveal} delay={300} eager src={image} alt={alt} sizes={sizes} />
       {video && (
         <video
           aria-hidden
