@@ -35,3 +35,9 @@ The 3D ball uses classic 3D noise by Stefan Gustavson, copyright (c) 2011, from 
 ## Montserrat
 
 The font is under the SIL Open Font License. See `frontend/src/assets/fonts/LICENSE-Montserrat.txt`.
+
+## Sounds
+
+The files in `frontend/public/sounds` come from the
+[SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit). They are in the public domain
+(CC0 1.0).
