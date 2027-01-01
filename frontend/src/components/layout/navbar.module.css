@@ -50,6 +50,10 @@
     }
   }
 
+  .navMenu {
+    position: relative;
+  }
+
   .navList {
     transform: rotate(180deg);
     display: flex;
@@ -60,7 +64,7 @@
 
   .navLink {
     padding: var(--spaceM);
-    color: color-mix(in lab, var(--text) 80%, transparent);
+    color: color-mix(in lab, var(--text) 62%, transparent);
     font-weight: var(--fontWeightMedium);
     font-size: var(--headerNavFontSize);
     text-decoration: none;
@@ -70,16 +74,18 @@
     align-items: center;
     transition: color var(--durationM) ease;
 
+    /* The thin outline makes the word bolder without moving the other words */
     &[aria-current] {
       color: var(--textTitle);
+      -webkit-text-stroke: 0.5px currentColor;
     }
 
     &:hover,
     &:focus-visible {
-      color: var(--primary);
+      color: var(--textTitle);
     }
 
-    /* Grows softly under the mouse. The line stays on the section that you are reading. */
+    /* Grows softly under the mouse */
     @media (prefers-reduced-motion: no-preference) {
       transition:
         color var(--durationM) ease,
@@ -93,32 +99,6 @@
       &:active {
         scale: 1.1;
       }
-    }
-  }
-
-  /* One line for all menu items. It glides to the section that you are reading. */
-  .navIndicator {
-    position: absolute;
-    top: 0;
-    left: calc(50% - 2px);
-    width: 4px;
-    height: 1px;
-    background: var(--accent);
-    opacity: 0;
-    transform: translateY(var(--top, 0)) scaleY(var(--length, 0));
-    transform-origin: top;
-    pointer-events: none;
-    /* Behind the word, so it is always easy to read */
-    z-index: -1;
-
-    &[data-visible='true'] {
-      opacity: 1;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition:
-        transform 0.7s var(--bezierFastoutSlowin),
-        opacity var(--durationM) ease;
     }
   }
 

@@ -2,14 +2,7 @@
 
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type RefObject,
-} from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { Monogram } from '@/components/ui/monogram';
 import { Transition } from '@/components/ui/transition';
@@ -19,6 +12,7 @@ import { useScrollToHash } from '@/hooks/use-scroll-to-hash';
 import { useWindowSize } from '@/hooks/use-window-size';
 import { cssProps, media, msToNum, numToMs } from '@/lib/style';
 import { tokens } from '@/lib/theme';
+import { NavSignal } from './nav-signal';
 import { NavToggle } from './nav-toggle';
 import { useTheme } from './theme-provider';
 import { ThemeToggle } from './theme-toggle';
@@ -44,7 +38,6 @@ export function Navbar() {
 
   const navListRef = useRef<HTMLDivElement>(null);
   const currentIndex = navLinks.findIndex(({ href }) => isCurrent(href));
-  const indicatorRef = useNavIndicator(navListRef, currentIndex);
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
     const [path, id] = href.split('#');
@@ -71,25 +64,22 @@ export function Navbar() {
       </NextLink>
       <NavToggle onClick={() => setMenuOpen(!menuOpen)} menuOpen={menuOpen} />
       <nav className={styles.nav}>
-        <div className={styles.navList} ref={navListRef}>
-          {navLinks.map(({ label, href }) => (
-            <NextLink
-              key={label}
-              href={href}
-              data-navbar-item
-              className={styles.navLink}
-              aria-current={getCurrent(href)}
-              onClick={event => handleClick(event, href)}
-            >
-              {label}
-            </NextLink>
-          ))}
-          <span
-            aria-hidden
-            className={styles.navIndicator}
-            data-visible={currentIndex !== -1}
-            ref={indicatorRef}
-          />
+        <div className={styles.navMenu}>
+          <div className={styles.navList} ref={navListRef}>
+            {navLinks.map(({ label, href }) => (
+              <NextLink
+                key={label}
+                href={href}
+                data-navbar-item
+                className={styles.navLink}
+                aria-current={getCurrent(href)}
+                onClick={event => handleClick(event, href)}
+              >
+                {label}
+              </NextLink>
+            ))}
+          </div>
+          <NavSignal listRef={navListRef} index={currentIndex} />
         </div>
         <SocialLinks desktop />
       </nav>
@@ -119,32 +109,6 @@ export function Navbar() {
       {!isMobile && <ThemeToggle data-navbar-item />}
     </header>
   );
-}
-
-/** Moves one line to the current menu item, so it glides from item to item */
-function useNavIndicator(listRef: RefObject<HTMLDivElement | null>, index: number) {
-  const indicatorRef = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    const indicator = indicatorRef.current;
-    if (!list || !indicator || index === -1) return;
-
-    const move = () => {
-      const link = list.querySelectorAll<HTMLElement>('a')[index];
-      if (!link?.offsetHeight) return;
-      indicator.style.setProperty('--top', `${link.offsetTop + 8}px`);
-      indicator.style.setProperty('--length', `${link.offsetHeight - 16}`);
-    };
-
-    // Measure again when the font loads or the window changes
-    const observer = new ResizeObserver(move);
-    observer.observe(list);
-    move();
-    return () => observer.disconnect();
-  }, [listRef, index]);
-
-  return indicatorRef;
 }
 
 function SocialLinks({ desktop }: { desktop?: boolean }) {
