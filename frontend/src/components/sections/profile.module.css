@@ -169,7 +169,7 @@
     inset: 4% -2% -4%;
     background: radial-gradient(
       closest-side,
-      color-mix(in lab, var(--accent) 75%, transparent),
+      color-mix(in lab, #3d74ff 75%, transparent),
       transparent
     );
     scale: 1.35 1.25;
