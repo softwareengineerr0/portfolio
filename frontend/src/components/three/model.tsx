@@ -10,12 +10,15 @@ import { cssProps, numToMs } from '@/lib/style';
 import { throttle } from '@/lib/utils';
 import type { DeviceModel } from './device-models';
 import { ModelScene } from './model-scene';
+import { ScreenVideo } from './screen-video';
 import styles from './model.module.css';
 
 const springConfig = { stiffness: 40, damping: 20, mass: 1.4, restSpeed: 0.001 };
 
 export type ModelDevice = DeviceModel & {
   screen: StaticImageData;
+  /** A video that plays on the screen after the device opens */
+  video?: string;
   position?: [x: number, y: number, z: number];
 };
 
@@ -44,6 +47,7 @@ export function Model({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<ModelScene>(null);
+  const videosRef = useRef<ScreenVideo[]>([]);
   const inViewport = useInViewport(containerRef, { threshold: 0.2 });
   const reduceMotion = useReducedMotion();
   const rotationX = useSpring(0, springConfig);
@@ -77,6 +81,9 @@ export function Model({
         object.position.set(...position);
         scene.devices.add(object);
         if (reduceMotion) return;
+
+        const { video } = devices[index];
+        if (video) videosRef.current.push(new ScreenVideo(scene, object, video));
 
         if (animation === 'spring-up') {
           object.position.y = position[1] - 1;
@@ -157,10 +164,27 @@ export function Model({
       active = false;
       resizeObserver.disconnect();
       animations.forEach(animation => animation.stop());
+      videosRef.current.forEach(video => video.dispose());
+      videosRef.current = [];
       scene.dispose();
       sceneRef.current = null;
     };
   }, [cameraDistance]);
+
+  // Play the videos only while the device is on screen
+  useEffect(() => {
+    if (!loaded || !inViewport) return;
+    const videos = videosRef.current;
+    const timer = window.setTimeout(
+      () => videos.forEach(video => video.play()),
+      showDelay + 600,
+    );
+
+    return () => {
+      clearTimeout(timer);
+      videos.forEach(video => video.pause());
+    };
+  }, [loaded, inViewport, showDelay]);
 
   // Turn the devices a little towards the mouse
   useEffect(() => {

@@ -16,6 +16,7 @@ import {
   WebGLRenderer,
   type MeshStandardMaterial,
   type Object3D,
+  type Texture,
 } from 'three';
 import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.js';
 import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
@@ -127,8 +128,28 @@ export class ModelScene {
     this.blurShadow(5);
     this.blurShadow(2);
 
+    this.renderScreens();
+  }
+
+  /** Draw again without a new shadow. Enough when only a video on a screen changed. */
+  renderScreens() {
     this.renderer.setRenderTarget(null);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  get maxAnisotropy() {
+    return this.renderer.capabilities.getMaxAnisotropy();
+  }
+
+  /** Replace the picture on the screen of a device */
+  setScreen(device: Object3D, texture: Texture) {
+    const screen = device.getObjectByName('Screen');
+    if (!(screen instanceof Mesh)) return;
+    const material = screen.material as MeshBasicMaterial;
+    material.map?.dispose();
+    material.map = texture;
+    // A video needs its own colour conversion, so the material is built again
+    material.needsUpdate = true;
   }
 
   /** Load a device and put a screenshot on its screen */
@@ -140,18 +161,18 @@ export class ModelScene {
 
     texture.colorSpace = SRGBColorSpace;
     texture.flipY = false;
-    texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+    texture.anisotropy = this.maxAnisotropy;
     texture.generateMipmaps = false;
     this.renderer.initTexture(texture);
 
     gltf.scene.traverse((node: Object3D) => {
       if (!(node instanceof Mesh)) return;
-      const material = node.material as MeshStandardMaterial;
-      const isScreen = node.name === 'Screen';
-      material.color = new Color(isScreen ? 0xffffff : deviceColor);
-      if (isScreen) {
-        material.map = texture;
-        material.needsUpdate = true;
+      if (node.name === 'Screen') {
+        // A screen makes its own light, so the lamps of the scene don't change its colours
+        (node.material as MeshStandardMaterial).dispose();
+        node.material = new MeshBasicMaterial({ map: texture });
+      } else {
+        (node.material as MeshStandardMaterial).color = new Color(deviceColor);
       }
     });
 
