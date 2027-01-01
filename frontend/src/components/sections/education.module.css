@@ -45,7 +45,8 @@
 }
 
 .title,
-.intro {
+.intro,
+.cv {
   opacity: 0;
   transition: opacity var(--durationXL) ease var(--durationM);
 
@@ -59,8 +60,26 @@
 }
 
 .intro {
-  max-width: 300px;
-  text-wrap: pretty;
+  margin-bottom: var(--spaceXL);
+}
+
+/* A little light around the button, and the arrow moves down on hover */
+.cv > a {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: all var(--durationM) var(--bezierFastoutSlowin);
+
+    & svg {
+      transition: translate var(--durationM) var(--bezierFastoutSlowin);
+    }
+
+    &:hover svg {
+      translate: 0 3px;
+    }
+  }
+
+  &:hover {
+    filter: drop-shadow(0 6px 22px color-mix(in lab, var(--accent) 45%, transparent));
+  }
 }
 
 /* The line on the left grows down when the section appears */
@@ -89,14 +108,14 @@
     transform-origin: top;
     transition: transform 1.8s var(--bezierFastoutSlowin) var(--durationM);
 
-    .content[data-visible='true'] & {
-      transform: none;
-    }
-
     @media (prefers-reduced-motion: reduce) {
       transition: none;
     }
   }
+}
+
+.content[data-visible='true'] .list::before {
+  transform: none;
 }
 
 .entry {
@@ -160,16 +179,52 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--spaceL);
-  margin-bottom: 12px;
 }
 
 .school {
-  margin-top: var(--spaceXS);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  color: var(--textBody);
 }
 
-.text {
-  max-width: 520px;
-  text-wrap: pretty;
+.logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px color-mix(in lab, var(--text) 14%, transparent);
+}
+
+/* The line under the name grows when you point at it */
+.schoolName {
+  padding-bottom: 2px;
+  background: linear-gradient(var(--primary), var(--primary)) no-repeat left bottom / 0
+    2px;
+
+  a:is(:hover, :focus-visible) > & {
+    background-size: 100% 2px;
+    color: var(--textTitle);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-size var(--durationM) var(--bezierFastoutSlowin),
+      color var(--durationM) ease;
+  }
+}
+
+.schoolIcon {
+  margin-left: -8px;
+  color: var(--primary);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate var(--durationM) var(--bezierFastoutSlowin);
+
+    a:hover > & {
+      translate: 4px 0;
+    }
+  }
 }
 
 .result {

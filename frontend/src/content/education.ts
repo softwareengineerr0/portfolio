@@ -1,44 +1,45 @@
+import type { StaticImageData } from 'next/image';
+import danishSchool from '@/assets/images/schools/danish-school.png';
+import finalUniversity from '@/assets/images/schools/final-university.png';
+import punjabCollege from '@/assets/images/schools/punjab-college.png';
+
 export type Education = {
   period: string;
   title: string;
-  school: string;
-  text: string;
+  school: { name: string; logo: StaticImageData; href?: string };
   /** A big number on the right side */
   result?: { value: string; label: string };
   /** For a course that is not finished: a line with one part for every year */
   years?: { done: number; total: number };
 };
 
-export const educationIntro =
-  'From a classroom in Mardan to the last year of a software engineering degree in Cyprus.';
+export const educationIntro = 'My academic background';
+
+/** The file is in the public folder. To update it, replace it and keep the same name. */
+export const cv = { href: '/Muhammad_Umair_CV.pdf', fileName: 'Muhammad_Umair_CV.pdf' };
 
 /** The Education part of the home page, newest first */
 export const education: Education[] = [
   {
     period: 'Graduating in 2027',
     title: 'Bachelor of Software Engineering',
-    school: 'Final International University, Northern Cyprus',
-    text: 'Three years finished, one to go. I study algorithms, data structures, web technologies, object-oriented programming and software design.',
+    school: {
+      name: 'Final International University',
+      logo: finalUniversity,
+      href: 'https://www.final.edu.tr',
+    },
     years: { done: 3, total: 4 },
   },
   {
-    period: '2023 – 2024',
-    title: 'Programming and English courses',
-    school: 'Computer academy and TIME Coaching School, Mardan',
-    text: 'My first real code: HTML, CSS, Python and C++. In the same year I prepared for IELTS, with an average band score of 7 in the practice exams.',
-  },
-  {
     period: '2021 – 2023',
-    title: 'Intermediate, Pre-Engineering',
-    school: 'Punjab College, Mardan',
-    text: 'Two years before university, with a focus on engineering subjects.',
+    title: 'Intermediate',
+    school: { name: 'Punjab College', logo: punjabCollege },
     result: { value: '91%', label: 'Grade A+' },
   },
   {
     period: '2019 – 2020',
     title: 'Matriculation',
-    school: 'Danish School, Mardan',
-    text: 'The final school exams, and the best result so far.',
+    school: { name: 'Danish School', logo: danishSchool },
     result: { value: '95.2%', label: 'Grade A+' },
   },
 ];

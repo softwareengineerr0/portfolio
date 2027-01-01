@@ -1,14 +1,17 @@
 'use client';
 
+import NextImage from 'next/image';
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { DecoderText } from '@/components/ui/decoder-text';
 import { Divider } from '@/components/ui/divider';
 import { Heading } from '@/components/ui/heading';
+import { Icon } from '@/components/ui/icon';
 import { Section } from '@/components/ui/section';
 import { Text } from '@/components/ui/text';
 import { Transition } from '@/components/ui/transition';
 import { VisuallyHidden } from '@/components/ui/visually-hidden';
-import { education, educationIntro, type Education } from '@/content/education';
+import { cv, education, educationIntro, type Education } from '@/content/education';
 import { cssProps, numToMs } from '@/lib/style';
 import styles from './education.module.css';
 
@@ -46,6 +49,11 @@ export function EducationSection({ id, visible: sectionVisible }: EducationSecti
               <Text className={styles.intro} as="p">
                 {educationIntro}
               </Text>
+              <div className={styles.cv}>
+                <Button iconEnd="download" href={cv.href} download={cv.fileName}>
+                  Download CV
+                </Button>
+              </div>
             </header>
             <ol className={styles.list}>
               {education.map((item, index) => (
@@ -60,7 +68,7 @@ export function EducationSection({ id, visible: sectionVisible }: EducationSecti
 }
 
 function Entry({ item, index }: { item: Education; index: number }) {
-  const { period, title, school, text, result, years } = item;
+  const { period, title, school, result, years } = item;
 
   return (
     <li
@@ -76,9 +84,7 @@ function Entry({ item, index }: { item: Education; index: number }) {
           <Heading level={4} as="h3">
             {title}
           </Heading>
-          <Text className={styles.school} size="s" as="p">
-            {school}
-          </Text>
+          <School {...school} />
         </div>
         {result && (
           <p className={styles.result}>
@@ -87,11 +93,33 @@ function Entry({ item, index }: { item: Education; index: number }) {
           </p>
         )}
       </div>
-      <Text className={styles.text} as="p">
-        {text}
-      </Text>
       {years && <Years {...years} />}
     </li>
+  );
+}
+
+/** The logo and the name. With an address, both open the website of the school. */
+function School({ name, logo, href }: Education['school']) {
+  const content = (
+    <>
+      <NextImage className={styles.logo} src={logo} alt="" width={36} height={36} />
+      <span className={styles.schoolName}>{name}</span>
+    </>
+  );
+
+  if (!href) return <p className={styles.school}>{content}</p>;
+
+  return (
+    <a
+      className={styles.school}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${name} (opens a new tab)`}
+    >
+      {content}
+      <Icon className={styles.schoolIcon} icon="chevron-right" size={18} />
+    </a>
   );
 }
 

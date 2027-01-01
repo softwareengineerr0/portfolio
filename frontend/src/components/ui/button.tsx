@@ -11,6 +11,8 @@ import styles from './button.module.css';
 type ButtonProps = Omit<HTMLAttributes<HTMLElement>, 'onClick'> & {
   /** With a link it becomes an <a>, without one it is a <button> */
   href?: string;
+  /** Save the file of the link with this name, instead of opening a page */
+  download?: string;
   as?: ElementType;
   type?: 'button' | 'submit';
   secondary?: boolean;
@@ -26,6 +28,7 @@ type ButtonProps = Omit<HTMLAttributes<HTMLElement>, 'onClick'> & {
 
 export function Button({
   href,
+  download,
   as,
   type = 'button',
   className,
@@ -43,7 +46,7 @@ export function Button({
   const isExternal = href?.includes('://');
   const isButton = !href && !as;
   const Component: ElementType =
-    as ?? (isButton ? 'button' : isExternal ? 'a' : NextLink);
+    as ?? (isButton ? 'button' : isExternal || download ? 'a' : NextLink);
 
   return (
     <Component
@@ -53,7 +56,7 @@ export function Button({
       data-secondary={secondary}
       data-icon={icon}
       {...(isButton && { type, disabled })}
-      {...(href && { href })}
+      {...(href && { href, download })}
       {...(isExternal && { target: '_blank', rel: 'noopener noreferrer' })}
       {...rest}
     >

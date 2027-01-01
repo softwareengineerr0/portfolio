@@ -3,6 +3,9 @@
     <symbol id="send" width="24" height="24" viewBox="0 0 24 24">
       <path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2 .01 7Z"/>
     </symbol>
+    <symbol id="download" width="24" height="24" viewBox="0 0 24 24">
+      <path d="M11 3h2v10.17l3.59-3.59L18 11l-6 6-6-6 1.41-1.42L11 13.17V3ZM4 19h16v2H4v-2Z"/>
+    </symbol>
     <symbol id="arrow-right" width="24" height="24" viewBox="0 0 24 24">
       <path d="m14.2 4.8 6.5 6.5.71.7-.7.7-6.5 6.5-1.42-1.4 4.8-4.8H3v-2h14.59l-4.8-4.8 1.42-1.4Z"/>
     </symbol>

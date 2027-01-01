@@ -20,6 +20,8 @@ Then open http://localhost:3000. The contact form also needs the backend, see `b
 | Projects | `src/content/projects.ts` |
 | Education | `src/content/education.ts` |
 | Your photo | `src/assets/images/profile.jpg` |
+| Your CV | `public/Muhammad_Umair_CV.pdf` |
+| School logos | `src/assets/images/schools` |
 | Project screenshots | `src/assets/images/projects` |
 | Colours, font sizes and spacing | `src/lib/theme.ts` |
 

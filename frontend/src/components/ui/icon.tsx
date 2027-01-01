@@ -10,6 +10,7 @@ export type IconName =
   | 'chevron-right'
   | 'close'
   | 'copy'
+  | 'download'
   | 'error'
   | 'github'
   | 'link'
