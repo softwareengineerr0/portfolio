@@ -14,6 +14,7 @@ import { cssProps, media, msToNum, numToMs } from '@/lib/style';
 import { tokens } from '@/lib/theme';
 import { NavSignal } from './nav-signal';
 import { NavToggle } from './nav-toggle';
+import { SoundToggle } from './sound-toggle';
 import { useTheme } from './theme-provider';
 import { ThemeToggle } from './theme-toggle';
 import styles from './navbar.module.css';
@@ -66,12 +67,14 @@ export function Navbar() {
       <nav className={styles.nav}>
         <div className={styles.navMenu}>
           <div className={styles.navList} ref={navListRef}>
-            {navLinks.map(({ label, href }) => (
+            {navLinks.map(({ label, href }, index) => (
               <NextLink
                 key={label}
                 href={href}
                 data-navbar-item
                 className={styles.navLink}
+                data-sound="menu"
+                data-note={index}
                 aria-current={getCurrent(href)}
                 onClick={event => handleClick(event, href)}
               >
@@ -91,6 +94,8 @@ export function Navbar() {
                 key={label}
                 href={href}
                 className={styles.mobileNavLink}
+                data-sound="menu"
+                data-note={index}
                 data-visible={visible}
                 aria-current={getCurrent(href)}
                 onClick={event => handleClick(event, href)}
@@ -102,11 +107,17 @@ export function Navbar() {
               </NextLink>
             ))}
             <SocialLinks />
+            <SoundToggle isMobile />
             <ThemeToggle isMobile />
           </nav>
         )}
       </Transition>
-      {!isMobile && <ThemeToggle data-navbar-item />}
+      {!isMobile && (
+        <>
+          <SoundToggle data-navbar-item />
+          <ThemeToggle data-navbar-item />
+        </>
+      )}
     </header>
   );
 }
