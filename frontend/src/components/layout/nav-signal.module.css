@@ -1,0 +1,42 @@
+@layer theme, base, components, layout, utilities;
+
+@layer layout {
+  .signal {
+    position: absolute;
+    top: 0;
+    left: -16px;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .main {
+    stroke-width: 1.8px;
+  }
+
+  .echo {
+    stroke-width: 1px;
+    opacity: 0.45;
+  }
+
+  /* The colours of the line: grey, then the blue of the landing page, then black or white */
+  .quiet,
+  .blue,
+  .strong {
+    transition: stop-color var(--durationM) ease;
+  }
+
+  .quiet {
+    stop-color: color-mix(in lab, var(--text) 28%, var(--background));
+  }
+
+  .blue {
+    stop-color: #3d74ff;
+  }
+
+  .strong {
+    stop-color: var(--text);
+  }
+}
