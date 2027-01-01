@@ -1,7 +1,5 @@
-/** The three sounds of the site. The files are in public/sounds. */
+/** The sounds of the site. The files are in public/sounds. */
 const sounds = {
-  /** The mouse moves over a button or link. People hear it often, so it is quiet. */
-  hover: { file: '/sounds/hover.wav', volume: 0.5 },
   /** Every click on a button or link */
   click: { file: '/sounds/click.wav', volume: 0.6 },
   /** A message was really sent */
@@ -76,17 +74,9 @@ export function playSound(name: SoundName) {
   const buffer = buffers.get(name);
   if (!buffer || !areSoundsOn() || document.hidden) return;
 
-  // Browsers only allow sound after the first click or key press
-  const isHover = name === 'hover';
-  if (isHover && !context && !navigator.userActivation?.hasBeenActive) return;
-
   try {
     context ??= new AudioContext({ latencyHint: 'interactive' });
-    if (context.state !== 'running') {
-      void context.resume().catch(() => {});
-      // Without this, hover sounds would wait and then play all at once
-      if (isHover) return;
-    }
+    if (context.state !== 'running') void context.resume().catch(() => {});
 
     const source = context.createBufferSource();
     const volume = context.createGain();
