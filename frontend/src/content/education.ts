@@ -33,13 +33,18 @@ export const education: Education[] = [
   {
     period: '2021 – 2023',
     title: 'Intermediate',
-    school: { name: 'Punjab College', logo: punjabCollege },
+    school: { name: 'Punjab College', logo: punjabCollege, href: 'https://pgc.edu' },
     result: { value: '91%', label: 'Grade A+' },
   },
   {
     period: '2019 – 2020',
     title: 'Matriculation',
-    school: { name: 'Danish School', logo: danishSchool },
+    // The school has no website of its own. This is its official page.
+    school: {
+      name: 'Danish School',
+      logo: danishSchool,
+      href: 'https://www.facebook.com/DPSCMardan/',
+    },
     result: { value: '95.2%', label: 'Grade A+' },
   },
 ];
