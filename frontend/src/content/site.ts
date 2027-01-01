@@ -6,7 +6,7 @@ export const site = {
   disciplines: ['Developer', 'Builder', 'Learner'],
   title: 'Software Engineer',
   description:
-    'Portfolio of Muhammad Umair, a software engineering student who builds web and mobile apps.',
+    'Portfolio of Muhammad Umair, a full-stack developer and final-year software engineering student.',
   /** Add your real address when the site is online. It is used for link previews. */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
 };
@@ -14,11 +14,16 @@ export const site = {
 export const navLinks = [
   { label: 'Projects', href: '/#project-1' },
   { label: 'About', href: '/#about' },
-  { label: 'Articles', href: '/articles' },
+  { label: 'Education', href: '/#education' },
   { label: 'Contact', href: '/contact' },
 ];
 
-/** To add LinkedIn: { label: 'LinkedIn', href: 'https://...', icon: 'linkedin' } */
+/** The icons in the menu. `icon` is the name of a picture in public/icons/icons.svg */
 export const socialLinks = [
   { label: 'GitHub', href: 'https://github.com/softwareengineerr0', icon: 'github' },
+  {
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/muhammad-umair-233a023ba/',
+    icon: 'linkedin',
+  },
 ] as const;

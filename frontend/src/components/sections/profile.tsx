@@ -42,17 +42,28 @@ export function Profile({ id, visible: sectionVisible }: ProfileProps) {
               >
                 <DecoderText text={about.title} start={visible} delay={500} />
               </Heading>
+              <Heading className={styles.lead} data-visible={visible} level={4} as="p">
+                {about.lead}
+              </Heading>
               {about.paragraphs.map(paragraph => (
                 <Text
                   key={paragraph}
                   className={styles.description}
                   data-visible={visible}
-                  size="l"
+                  size="m"
                   as="p"
                 >
                   {paragraph}
                 </Text>
               ))}
+              <dl className={styles.facts} data-visible={visible}>
+                {about.facts.map(({ label, value }) => (
+                  <div className={styles.fact} key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
               <Button
                 secondary
                 className={styles.button}
