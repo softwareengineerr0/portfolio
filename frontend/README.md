@@ -24,6 +24,7 @@ Then open http://localhost:3000. The contact form also needs the backend, see `b
 | School logos                    | `src/assets/images/schools`     |
 | Project screenshots             | `src/assets/images/projects`    |
 | Colours, font sizes and spacing | `src/lib/theme.ts`              |
+| Sounds                          | `src/lib/sounds.ts`             |
 
 Keep the same file names when you replace a picture. Good sizes are 2560 x 1600 for a laptop, 750 x 1624 for a phone and 1200 x 1500 for your photo.
 

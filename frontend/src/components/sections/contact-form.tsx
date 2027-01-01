@@ -12,6 +12,7 @@ import { Text } from '@/components/ui/text';
 import { Transition } from '@/components/ui/transition';
 import { useFormInput } from '@/hooks/use-form-input';
 import { sendContactMessage } from '@/lib/contact';
+import { playSound } from '@/lib/sounds';
 import { cssProps, msToNum, numToMs } from '@/lib/style';
 import { tokens } from '@/lib/theme';
 import styles from './contact-form.module.css';
@@ -46,6 +47,7 @@ export function ContactForm({ id, visible }: ContactFormProps) {
 
     setStatus('sending');
     setError(null);
+    playSound('send');
 
     const sendError = await sendContactMessage({
       email: email.value,
@@ -55,6 +57,15 @@ export function ContactForm({ id, visible }: ContactFormProps) {
 
     setError(sendError);
     setStatus(sendError ? 'idle' : 'sent');
+    playSound(sendError ? 'error' : 'sent');
+  };
+
+  // The browser calls this for every wrong field, but one sound is enough
+  const handleInvalid = (event: FormEvent<HTMLFormElement>) => {
+    const firstInvalid = event.currentTarget.querySelector(
+      'input:invalid, textarea:invalid',
+    );
+    if (event.target === firstInvalid) playSound('error');
   };
 
   return (
@@ -72,7 +83,11 @@ export function ContactForm({ id, visible }: ContactFormProps) {
         timeout={1600}
       >
         {({ status: step }) => (
-          <form className={styles.form} onSubmit={handleSubmit}>
+          <form
+            className={styles.form}
+            onSubmit={handleSubmit}
+            onInvalidCapture={handleInvalid}
+          >
             <Heading
               className={styles.title}
               data-status={step}
@@ -133,6 +148,7 @@ export function ContactForm({ id, visible }: ContactFormProps) {
               className={styles.button}
               data-status={step}
               data-sending={isSending}
+              data-sound="none"
               style={getDelay(durationM, durationS)}
               disabled={isSending}
               loading={isSending}
