@@ -17,7 +17,6 @@ export function SoundToggle({ isMobile, ...rest }: SoundToggleProps) {
       iconOnly
       className={styles.toggle}
       data-mobile={isMobile}
-      data-sound="none"
       aria-label={label}
       title={label}
       onClick={toggleSounds}

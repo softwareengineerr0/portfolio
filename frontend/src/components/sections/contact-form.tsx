@@ -47,7 +47,6 @@ export function ContactForm({ id, visible }: ContactFormProps) {
 
     setStatus('sending');
     setError(null);
-    playSound('send');
 
     const sendError = await sendContactMessage({
       email: email.value,
@@ -57,15 +56,7 @@ export function ContactForm({ id, visible }: ContactFormProps) {
 
     setError(sendError);
     setStatus(sendError ? 'idle' : 'sent');
-    playSound(sendError ? 'error' : 'sent');
-  };
-
-  // The browser calls this for every wrong field, but one sound is enough
-  const handleInvalid = (event: FormEvent<HTMLFormElement>) => {
-    const firstInvalid = event.currentTarget.querySelector(
-      'input:invalid, textarea:invalid',
-    );
-    if (event.target === firstInvalid) playSound('error');
+    if (!sendError) playSound('send');
   };
 
   return (
@@ -83,11 +74,7 @@ export function ContactForm({ id, visible }: ContactFormProps) {
         timeout={1600}
       >
         {({ status: step }) => (
-          <form
-            className={styles.form}
-            onSubmit={handleSubmit}
-            onInvalidCapture={handleInvalid}
-          >
+          <form className={styles.form} onSubmit={handleSubmit}>
             <Heading
               className={styles.title}
               data-status={step}
@@ -148,7 +135,6 @@ export function ContactForm({ id, visible }: ContactFormProps) {
               className={styles.button}
               data-status={step}
               data-sending={isSending}
-              data-sound="none"
               style={getDelay(durationM, durationS)}
               disabled={isSending}
               loading={isSending}

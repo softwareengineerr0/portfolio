@@ -10,7 +10,6 @@ export function NavToggle({ menuOpen, onClick }: NavToggleProps) {
     <Button
       iconOnly
       className={styles.toggle}
-      data-sound={menuOpen ? 'menuClose' : 'menuOpen'}
       aria-label="Menu"
       aria-expanded={menuOpen}
       onClick={onClick}

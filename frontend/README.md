@@ -13,18 +13,18 @@ Then open http://localhost:3000. The contact form also needs the backend, see `b
 
 ## Change the content
 
-| What                            | Where                           |
-| ------------------------------- | ------------------------------- |
-| Name, menu and links            | `src/content/site.ts`           |
-| About text                      | `src/content/about.ts`          |
-| Projects and their details      | `src/content/projects.ts`       |
-| Education                       | `src/content/education.ts`      |
-| Your photo                      | `src/assets/images/profile.jpg` |
-| Your CV                         | `public/Muhammad_Umair_CV.pdf`  |
-| School logos                    | `src/assets/images/schools`     |
-| Project screenshots             | `src/assets/images/projects`    |
-| Colours, font sizes and spacing | `src/lib/theme.ts`              |
-| Sounds                          | `src/lib/sounds.ts`             |
+| What                            | Where                                                    |
+| ------------------------------- | -------------------------------------------------------- |
+| Name, menu and links            | `src/content/site.ts`                                    |
+| About text                      | `src/content/about.ts`                                   |
+| Projects and their details      | `src/content/projects.ts`                                |
+| Education                       | `src/content/education.ts`                               |
+| Your photo                      | `src/assets/images/profile.jpg`                          |
+| Your CV                         | `public/Muhammad_Umair_CV.pdf`                           |
+| School logos                    | `src/assets/images/schools`                              |
+| Project screenshots             | `src/assets/images/projects`                             |
+| Colours, font sizes and spacing | `src/lib/theme.ts`                                       |
+| Sounds                          | `public/sounds`, and their volume in `src/lib/sounds.ts` |
 
 Keep the same file names when you replace a picture. Good sizes are 2560 x 1600 for a laptop, 750 x 1624 for a phone and 1200 x 1500 for your photo.
 

@@ -67,14 +67,12 @@ export function Navbar() {
       <nav className={styles.nav}>
         <div className={styles.navMenu}>
           <div className={styles.navList} ref={navListRef}>
-            {navLinks.map(({ label, href }, index) => (
+            {navLinks.map(({ label, href }) => (
               <NextLink
                 key={label}
                 href={href}
                 data-navbar-item
                 className={styles.navLink}
-                data-sound="menu"
-                data-note={index}
                 aria-current={getCurrent(href)}
                 onClick={event => handleClick(event, href)}
               >
@@ -94,8 +92,6 @@ export function Navbar() {
                 key={label}
                 href={href}
                 className={styles.mobileNavLink}
-                data-sound="menu"
-                data-note={index}
                 data-visible={visible}
                 aria-current={getCurrent(href)}
                 onClick={event => handleClick(event, href)}

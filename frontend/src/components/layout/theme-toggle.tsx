@@ -9,14 +9,13 @@ type ThemeToggleProps = { isMobile?: boolean; 'data-navbar-item'?: boolean };
 
 export function ThemeToggle({ isMobile, ...rest }: ThemeToggleProps) {
   const maskId = `${useId()}theme-toggle-mask`;
-  const { theme, toggleTheme } = useTheme();
+  const { toggleTheme } = useTheme();
 
   return (
     <Button
       iconOnly
       className={styles.toggle}
       data-mobile={isMobile}
-      data-sound={theme === 'dark' ? 'light' : 'dark'}
       aria-label="Change between dark and light"
       onClick={toggleTheme}
       {...rest}
