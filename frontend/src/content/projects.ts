@@ -7,6 +7,9 @@ import mohmands from '@/assets/images/projects/mohmands.jpg';
 /** `video` is a file in public/videos, and `image` is its first picture */
 export type Screen = { image: StaticImageData; video?: string };
 
+/** A short title with one sentence */
+export type Block = { title: string; text: string };
+
 export type Project = {
   /** The page address: /projects/slug */
   slug: string;
@@ -23,7 +26,17 @@ export type Project = {
     | { type: 'phone'; screens: [Screen, Screen]; alt: string };
   /** Live website or code, if it is public */
   link?: { label: string; href: string };
-  sections: Array<{ heading: string; text: string[] }>;
+  /** The project in one or two sentences */
+  overview: string;
+  /** How it works, step by step */
+  steps?: Block[];
+  featuresTitle: string;
+  features: Block[];
+  /** What I did in a team project */
+  myPart?: string[];
+  /** The tools, in groups */
+  stack?: Array<{ label: string; value: string }>;
+  note?: string;
 };
 
 /** Every project here gets a place on the home page and its own page */
@@ -45,29 +58,70 @@ export const projects: Project[] = [
       screens: [{ image: aetherLink, video: '/videos/aether-link.mp4' }],
       alt: 'Demo of Aether Link: snow falls behind the chat while someone asks how their documents are kept private. The answer appears with three sources, and a click on the first one opens the file with the sentence highlighted.',
     },
-    sections: [
+    overview:
+      'Aether Link is like a smart helper for your own files. You upload documents and ask a question in normal words. It finds the right parts, writes a short answer and shows exactly where each part comes from.',
+    steps: [
       {
-        heading: 'The problem',
-        text: [
-          'The answer you need is often somewhere inside a long document. Aether Link finds the right passages, writes a short answer and shows exactly where each part comes from.',
-          'Every user has a private collection, so nobody can see the private files of another user.',
-        ],
+        title: 'Upload',
+        text: 'Add PDF, Word, PowerPoint, text or image files.',
       },
       {
-        heading: 'My part',
-        text: [
-          'I build the frontend with React and TypeScript, including the login, chat and document pages.',
-          'I also work on the admin user-safety area, where an admin can quarantine a user, check user health and remove data.',
-        ],
+        title: 'Check',
+        text: 'Every file is scanned for viruses and read in a safe, closed space.',
       },
       {
-        heading: 'How it is built',
-        text: [
-          'The backend uses FastAPI with PostgreSQL, Redis and Celery. ChromaDB stores the document search data. The documents stay on our own server, and a hosted language model writes the answer from the passages that were found.',
-          'The video shows the real interface with sample documents and a sample answer. The project is not online yet.',
-        ],
+        title: 'Ask',
+        text: 'Type your question, or say it with your voice.',
+      },
+      {
+        title: 'Answer',
+        text: 'You get a short answer with sources. Click one to see the exact sentence.',
       },
     ],
+    featuresTitle: 'Main features',
+    features: [
+      {
+        title: 'Answers with proof',
+        text: 'Each answer has numbered sources. If your files don’t have the answer, it tells you.',
+      },
+      {
+        title: 'Private files',
+        text: 'Every user has a separate space. Other users can’t see your private files.',
+      },
+      {
+        title: 'Reads images',
+        text: 'It finds text in photos and scans, and can read normal handwriting too.',
+      },
+      {
+        title: 'Live voice',
+        text: 'Talk to the assistant and listen to the answer.',
+      },
+      {
+        title: 'Collections',
+        text: 'Put files in groups, and ask about one group or a few chosen files.',
+      },
+      {
+        title: 'Admin area',
+        text: 'Admins can check user health, lock risky accounts and read the security log.',
+      },
+    ],
+    myPart: [
+      'Design and build of the web interface: login, chat, documents and the new look with snow and sounds',
+      'Admin user safety: locking and unlocking accounts, user health and data removal',
+      'Design of the browser extension that opens inside the university’s learning website',
+    ],
+    stack: [
+      { label: 'Frontend', value: 'React, TypeScript, Vite, Tailwind CSS' },
+      { label: 'Backend', value: 'Python, FastAPI, Celery' },
+      { label: 'Data', value: 'PostgreSQL, Redis, ChromaDB' },
+      { label: 'AI', value: 'Ollama for search, hosted language models for answers' },
+      {
+        label: 'Security',
+        value: 'Virus scan, closed file reader, row-level access, HTTPS',
+      },
+      { label: 'Setup', value: 'Docker' },
+    ],
+    note: 'The project is not online yet. The video shows the real interface with sample files and a sample answer.',
   },
   {
     slug: 'anatolian-flame',
@@ -90,19 +144,33 @@ export const projects: Project[] = [
       alt: 'The Anatolian Flame website on two phones. One scrolls from a large photo of a grilled kebab to the signature dishes, the other scrolls through the photo gallery.',
     },
     link: { label: 'Open website', href: 'https://anatolian.netlify.app' },
-    sections: [
+    overview:
+      'A website for a Turkish restaurant. Guests see the food first, and the menu, the prices and the table booking are always one click away.',
+    featuresTitle: 'What you can do',
+    features: [
       {
-        heading: 'The idea',
-        text: [
-          'People who look up a restaurant want to see the food, the prices and the opening hours. This website puts large photos first and keeps the menu and the reservation button one click away.',
-        ],
+        title: 'Read the menu',
+        text: 'Starters, main courses, pides, desserts and drinks, with prices.',
       },
       {
-        heading: 'What is inside',
-        text: [
-          'The menu has five groups: starters, main courses, pides, desserts and drinks. The gallery can be filtered by food, kebabs, drinks and kitchen.',
-          'The reservation page asks for the date, the time and the number of guests, next to the opening hours and a map.',
-        ],
+        title: 'Look at the food',
+        text: 'A photo gallery with filters for food, kebabs, drinks and kitchen.',
+      },
+      {
+        title: 'Book a table',
+        text: 'A form for the date, the time and the number of guests.',
+      },
+      {
+        title: 'Find the restaurant',
+        text: 'Opening hours, contact details and a map on one page.',
+      },
+      {
+        title: 'Meet the team',
+        text: 'The story of the restaurant, its chefs and common questions.',
+      },
+      {
+        title: 'Use it on any screen',
+        text: 'The pages and the menu change to fit phones and computers.',
       },
     ],
   },
@@ -118,20 +186,24 @@ export const projects: Project[] = [
       alt: 'The Mohmands website, scrolling from a green valley at sunset to photos of the mountains and three cards about the trips',
     },
     link: { label: 'Open website', href: 'https://mohmands-agency.netlify.app' },
-    sections: [
+    overview:
+      'A travel website about Mohmand in Pakistan. Large photos and short texts show the mountains, the valleys and the culture to people who don’t know the area yet.',
+    featuresTitle: 'What is on the website',
+    features: [
       {
-        heading: 'The idea',
-        text: [
-          'Mohmand has beautiful mountains that few travellers know about. This website introduces the area with large photos and short texts.',
-        ],
+        title: 'Home',
+        text: 'A full-screen welcome photo, places to explore and three reasons to travel.',
       },
       {
-        heading: 'What is inside',
-        text: [
-          'The home page shows the places and three reasons to travel. The about page explains what the agency offers, and the contact page has a form for questions.',
-        ],
+        title: 'About',
+        text: 'What the agency offers, from mountain views to local food and festivals.',
+      },
+      {
+        title: 'Contact',
+        text: 'A form for questions, next to the contact details.',
       },
     ],
+    stack: [{ label: 'Built with', value: 'HTML, CSS, JavaScript' }],
   },
 ];
 

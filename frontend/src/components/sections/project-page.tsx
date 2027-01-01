@@ -14,13 +14,14 @@ import { useParallax } from '@/hooks/use-parallax';
 import { cssProps, msToNum, numToMs } from '@/lib/style';
 import { tokens } from '@/lib/theme';
 import backgroundImage from '@/assets/images/projects/background.jpg';
+import { ProjectDetails } from './project-details';
 import styles from './project.module.css';
 
 const startDelay = 300;
 
 /** One layout for every project. The words and pictures come from src/content/projects.ts */
 export function ProjectPage({ project }: { project: Project }) {
-  const { title, description, roles, link, device, sections } = project;
+  const { title, description, roles, link, device } = project;
 
   return (
     <>
@@ -90,24 +91,7 @@ export function ProjectPage({ project }: { project: Project }) {
           </Section>
         </section>
 
-        {sections.map(({ heading, text }, index) => (
-          <section className={styles.section} data-light={index % 2 === 1} key={heading}>
-            <Section className={styles.sectionInner} data-padding="both">
-              <div className={styles.sectionContent} data-width="l">
-                <div className={styles.textRow} data-width="m" data-justify="center">
-                  <Heading className={styles.sectionHeading} as="h2" level={3}>
-                    {heading}
-                  </Heading>
-                  {text.map(paragraph => (
-                    <Text className={styles.sectionText} size="l" as="p" key={paragraph}>
-                      {paragraph}
-                    </Text>
-                  ))}
-                </div>
-              </div>
-            </Section>
-          </section>
-        ))}
+        <ProjectDetails project={project} />
       </article>
       <Footer />
     </>
