@@ -2,11 +2,19 @@
 
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState, type MouseEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type RefObject,
+} from 'react';
 import { Icon } from '@/components/ui/icon';
 import { Monogram } from '@/components/ui/monogram';
 import { Transition } from '@/components/ui/transition';
 import { navLinks, site, socialLinks } from '@/content/site';
+import { useActiveSection } from '@/hooks/use-active-section';
 import { useScrollToHash } from '@/hooks/use-scroll-to-hash';
 import { useWindowSize } from '@/hooks/use-window-size';
 import { cssProps, media, msToNum, numToMs } from '@/lib/style';
@@ -18,7 +26,6 @@ import styles from './navbar.module.css';
 
 export function Navbar() {
   const pathname = usePathname();
-  const [clicked, setClicked] = useState({ pathname, hash: '' });
   const [menuOpen, setMenuOpen] = useState(false);
   const { width, height } = useWindowSize();
   const scrollToHash = useScrollToHash();
@@ -26,19 +33,23 @@ export function Navbar() {
 
   useInvertedItems();
 
-  // The menu item that was clicked last stays active until the page changes
-  const currentHash = clicked.pathname === pathname ? clicked.hash : '';
-  const getCurrent = (href: string) => {
-    const isCurrent = href.includes('#')
-      ? href === `${pathname}${currentHash}`
+  // The menu follows the page: the section in the middle of the screen is active.
+  // Every project belongs to the Projects item.
+  const activeSection = useActiveSection(pathname).replace(/^project-.*/, 'project-1');
+  const isCurrent = (href: string) =>
+    href.includes('#')
+      ? Boolean(activeSection) && href === `${pathname}#${activeSection}`
       : pathname.startsWith(href);
-    return isCurrent ? 'page' : undefined;
-  };
+  const getCurrent = (href: string) =>
+    isCurrent(href) ? (href.includes('#') ? 'location' : 'page') : undefined;
+
+  const navListRef = useRef<HTMLDivElement>(null);
+  const currentIndex = navLinks.findIndex(({ href }) => isCurrent(href));
+  const indicatorRef = useNavIndicator(navListRef, currentIndex);
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
     const [path, id] = href.split('#');
     setMenuOpen(false);
-    setClicked({ pathname: path, hash: id ? `#${id}` : '' });
 
     if (id && pathname === path) {
       event.preventDefault();
@@ -61,7 +72,7 @@ export function Navbar() {
       </NextLink>
       <NavToggle onClick={() => setMenuOpen(!menuOpen)} menuOpen={menuOpen} />
       <nav className={styles.nav}>
-        <div className={styles.navList}>
+        <div className={styles.navList} ref={navListRef}>
           {navLinks.map(({ label, href }) => (
             <NextLink
               key={label}
@@ -74,6 +85,12 @@ export function Navbar() {
               {label}
             </NextLink>
           ))}
+          <span
+            aria-hidden
+            className={styles.navIndicator}
+            data-visible={currentIndex !== -1}
+            ref={indicatorRef}
+          />
         </div>
         <SocialLinks desktop />
       </nav>
@@ -103,6 +120,32 @@ export function Navbar() {
       {!isMobile && <ThemeToggle data-navbar-item />}
     </header>
   );
+}
+
+/** Moves one line to the current menu item, so it glides from item to item */
+function useNavIndicator(listRef: RefObject<HTMLDivElement | null>, index: number) {
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const indicator = indicatorRef.current;
+    if (!list || !indicator || index === -1) return;
+
+    const move = () => {
+      const link = list.querySelectorAll<HTMLElement>('a')[index];
+      if (!link?.offsetHeight) return;
+      indicator.style.setProperty('--top', `${link.offsetTop + 8}px`);
+      indicator.style.setProperty('--length', `${link.offsetHeight - 16}`);
+    };
+
+    // Measure again when the font loads or the window changes
+    const observer = new ResizeObserver(move);
+    observer.observe(list);
+    move();
+    return () => observer.disconnect();
+  }, [listRef, index]);
+
+  return indicatorRef;
 }
 
 function SocialLinks({ desktop }: { desktop?: boolean }) {

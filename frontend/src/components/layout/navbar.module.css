@@ -72,8 +72,8 @@
 
     &:hover,
     &:active,
-    &[aria-current='page'] {
-      color: var(--textBody);
+    &[aria-current] {
+      color: var(--textTitle);
     }
 
     &::after {
@@ -93,11 +93,34 @@
       }
     }
 
-    &:hover::after,
-    &:active::after,
-    &[aria-current='page']::after {
+    &:not([aria-current]):hover::after,
+    &:not([aria-current]):active::after {
       transform: scaleY(1) translateZ(0);
       transform-origin: top;
+    }
+  }
+
+  /* One line for all menu items. It glides to the section that you are reading. */
+  .navIndicator {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 2px);
+    width: 4px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0;
+    transform: translateY(var(--top, 0)) scaleY(var(--length, 0));
+    transform-origin: top;
+    pointer-events: none;
+
+    &[data-visible='true'] {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        transform 0.7s var(--bezierFastoutSlowin),
+        opacity var(--durationM) ease;
     }
   }
 
@@ -224,7 +247,8 @@
 
     &:hover::after,
     &:active::after,
-    &:focus::after {
+    &:focus::after,
+    &[aria-current]::after {
       transform: scaleX(1) translateY(-1px);
       transform-origin: left;
     }
