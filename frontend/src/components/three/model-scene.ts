@@ -12,11 +12,11 @@ import {
   SRGBColorSpace,
   Scene,
   ShaderMaterial,
+  Texture,
   WebGLRenderTarget,
   WebGLRenderer,
   type MeshStandardMaterial,
   type Object3D,
-  type Texture,
 } from 'three';
 import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.js';
 import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
@@ -30,6 +30,29 @@ import {
 
 const shadowSize = 8;
 const deviceColor = 0x1f2025;
+
+/**
+ * A screen shows its picture exactly as it is, without the lights of the scene.
+ * It works the same for a photo and a video, so changing between them is instant.
+ */
+const createScreenMaterial = (texture: Texture) =>
+  new ShaderMaterial({
+    uniforms: { map: { value: texture } },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D map;
+      varying vec2 vUv;
+      void main() {
+        gl_FragColor = vec4(texture2D(map, vUv).rgb, 1.0);
+      }
+    `,
+  });
 
 /** One 3D picture: the devices, the lights and a soft shadow behind them */
 export class ModelScene {
@@ -45,8 +68,8 @@ export class ModelScene {
   ];
 
   // The shadow is a blurred picture of the devices, seen from behind
-  private readonly shadowTarget = new WebGLRenderTarget(512, 512);
-  private readonly blurTarget = new WebGLRenderTarget(512, 512);
+  private readonly shadowTarget = new WebGLRenderTarget(256, 256);
+  private readonly blurTarget = new WebGLRenderTarget(256, 256);
   private readonly shadowCamera = new OrthographicCamera(
     -shadowSize / 2,
     shadowSize / 2,
@@ -59,16 +82,19 @@ export class ModelScene {
   private readonly horizontalBlur = new ShaderMaterial(HorizontalBlurShader);
   private readonly verticalBlur = new ShaderMaterial(VerticalBlurShader);
   private readonly blurPlane: Mesh;
+  private frame = 0;
+  private shadowIsOld = false;
 
   constructor(canvas: HTMLCanvasElement, cameraDistance: number) {
     this.renderer = new WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: false,
+      // Sharp displays don't need the extra smoothing
+      antialias: window.devicePixelRatio < 1.5,
       powerPreference: 'high-performance',
       failIfMajorPerformanceCaveat: true,
     });
-    this.renderer.setPixelRatio(2);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.camera.position.z = cameraDistance;
 
@@ -118,7 +144,35 @@ export class ModelScene {
     this.render();
   }
 
+  /** Draw the devices and their shadow now */
   render() {
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    this.shadowIsOld = false;
+    this.drawShadow();
+    this.drawDevices();
+  }
+
+  /**
+   * Draw before the next frame. The animation, the mouse and the videos all use this,
+   * so the picture is never drawn twice in one frame.
+   */
+  requestRender({ moved }: { moved: boolean }) {
+    this.shadowIsOld ||= moved;
+    this.frame ||= requestAnimationFrame(() => {
+      this.frame = 0;
+      if (this.shadowIsOld) this.drawShadow();
+      this.shadowIsOld = false;
+      this.drawDevices();
+    });
+  }
+
+  /** Prepare the graphics card in the background, so the first picture doesn't stutter */
+  async prepare() {
+    await this.renderer.compileAsync(this.scene, this.camera);
+  }
+
+  private drawShadow() {
     this.scene.overrideMaterial = this.depthMaterial;
     this.renderer.setRenderTarget(this.shadowTarget);
     this.renderer.render(this.scene, this.shadowCamera);
@@ -127,29 +181,20 @@ export class ModelScene {
     // The second, smaller blur makes the shadow smoother
     this.blurShadow(5);
     this.blurShadow(2);
-
-    this.renderScreens();
   }
 
-  /** Draw again without a new shadow. Enough when only a video on a screen changed. */
-  renderScreens() {
+  private drawDevices() {
     this.renderer.setRenderTarget(null);
     this.renderer.render(this.scene, this.camera);
-  }
-
-  get maxAnisotropy() {
-    return this.renderer.capabilities.getMaxAnisotropy();
   }
 
   /** Replace the picture on the screen of a device */
   setScreen(device: Object3D, texture: Texture) {
     const screen = device.getObjectByName('Screen');
     if (!(screen instanceof Mesh)) return;
-    const material = screen.material as MeshBasicMaterial;
-    material.map?.dispose();
-    material.map = texture;
-    // A video needs its own colour conversion, so the material is built again
-    material.needsUpdate = true;
+    const { map } = (screen.material as ShaderMaterial).uniforms;
+    (map.value as Texture | null)?.dispose();
+    map.value = texture;
   }
 
   /** Load a device and put a screenshot on its screen */
@@ -159,18 +204,15 @@ export class ModelScene {
       textureLoader.loadAsync(screenshotUrl),
     ]);
 
-    texture.colorSpace = SRGBColorSpace;
     texture.flipY = false;
-    texture.anisotropy = this.maxAnisotropy;
     texture.generateMipmaps = false;
     this.renderer.initTexture(texture);
 
     gltf.scene.traverse((node: Object3D) => {
       if (!(node instanceof Mesh)) return;
       if (node.name === 'Screen') {
-        // A screen makes its own light, so the lamps of the scene don't change its colours
         (node.material as MeshStandardMaterial).dispose();
-        node.material = new MeshBasicMaterial({ map: texture });
+        node.material = createScreenMaterial(texture);
       } else {
         (node.material as MeshStandardMaterial).color = new Color(deviceColor);
       }
@@ -180,6 +222,8 @@ export class ModelScene {
   }
 
   dispose() {
+    cancelAnimationFrame(this.frame);
+    this.devices.children.forEach(device => this.setScreen(device, new Texture()));
     this.shadowTarget.dispose();
     this.blurTarget.dispose();
     this.depthMaterial.dispose();

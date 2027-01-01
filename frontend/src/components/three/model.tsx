@@ -13,6 +13,13 @@ import { ModelScene } from './model-scene';
 import { ScreenVideo } from './screen-video';
 import styles from './model.module.css';
 
+const openSpring = {
+  type: 'spring',
+  damping: 20,
+  restSpeed: 0.0001,
+  restDelta: 0.0001,
+} as const;
+
 const springConfig = { stiffness: 40, damping: 20, mass: 1.4, restSpeed: 0.001 };
 
 export type ModelDevice = DeviceModel & {
@@ -29,6 +36,8 @@ type ModelProps = {
   /** How wide the screenshot is on the page, like the sizes of an image */
   sizes: string;
   cameraDistance: number;
+  /** The devices load in the background, and open when this is true */
+  show: boolean;
   showDelay?: number;
   /** Called when the 3D picture is ready, or when this device can't show 3D */
   onLoad: (result: 'ready' | 'failed') => void;
@@ -40,6 +49,7 @@ export function Model({
   alt,
   sizes,
   cameraDistance,
+  show,
   showDelay = 0,
   onLoad,
 }: ModelProps) {
@@ -60,8 +70,6 @@ export function Model({
 
   const addDevices = useEffectEvent(
     async (scene: ModelScene, isActive: () => boolean) => {
-      const animations: Array<{ stop: () => void }> = [];
-
       const loadedDevices = await Promise.all(
         devices.map(async device => {
           const { srcSet = '' } = getImageProps({
@@ -72,62 +80,62 @@ export function Model({
           return scene.loadDevice(device.url, await pickFromSrcSet(srcSet, sizes));
         }),
       );
-
-      if (!isActive()) return animations;
+      if (!isActive()) return;
 
       loadedDevices.forEach((object, index) => {
-        const { animation, position = [0, 0, 0] } = devices[index];
-        const delay = (index * 300 + showDelay) / 1000;
+        const { animation, video, position = [0, 0, 0] } = devices[index];
         object.position.set(...position);
         scene.devices.add(object);
         if (reduceMotion) return;
 
-        const { video } = devices[index];
-        if (video) videosRef.current.push(new ScreenVideo(scene, object, video));
+        if (video && ScreenVideo.isSupported)
+          videosRef.current.push(new ScreenVideo(scene, object, video));
 
-        if (animation === 'spring-up') {
-          object.position.y = position[1] - 1;
-          animations.push(
-            animate(position[1] - 1, position[1], {
-              type: 'spring',
-              delay,
-              stiffness: 60,
-              damping: 20,
-              restSpeed: 0.0001,
-              restDelta: 0.0001,
-              onUpdate: value => {
-                object.position.y = value;
-                scene.render();
-              },
-            }),
-          );
-          return;
-        }
-
-        const lid = object.getObjectByName('Frame');
-        if (!lid) return;
-        lid.rotation.x = MathUtils.degToRad(90);
-        animations.push(
-          animate(lid.rotation.x, 0, {
-            type: 'spring',
-            delay: delay + 0.3,
-            stiffness: 80,
-            damping: 20,
-            restSpeed: 0.0001,
-            restDelta: 0.0001,
-            onUpdate: value => {
-              lid.rotation.x = value;
-              scene.render();
-            },
-          }),
-        );
+        // Start closed or low. The animation below opens it.
+        if (animation === 'spring-up') object.position.y -= 1;
+        else object.getObjectByName('Frame')?.rotation.set(MathUtils.degToRad(90), 0, 0);
       });
 
+      await scene.prepare();
+      if (!isActive()) return;
       scene.render();
       finish('ready');
-      return animations;
     },
   );
+
+  const openDevices = useEffectEvent(() => {
+    const scene = sceneRef.current;
+    if (!scene || reduceMotion) return [];
+
+    return scene.devices.children.flatMap((object, index) => {
+      const { animation, position = [0, 0, 0] } = devices[index];
+      const delay = (index * 300 + showDelay) / 1000;
+
+      if (animation === 'spring-up') {
+        return animate(object.position.y, position[1], {
+          ...openSpring,
+          stiffness: 50,
+          delay,
+          onUpdate: value => {
+            object.position.y = value;
+            scene.requestRender({ moved: true });
+          },
+        });
+      }
+
+      const lid = object.getObjectByName('Frame');
+      if (!lid) return [];
+      return animate(lid.rotation.x, 0, {
+        ...openSpring,
+        stiffness: 60,
+        delay: delay + 0.3,
+        onUpdate: value => {
+          lid.rotation.x = value;
+          scene.requestRender({ moved: true });
+        },
+      });
+    });
+  });
 
   useEffect(() => {
     const container = containerRef.current;
@@ -135,7 +143,6 @@ export function Model({
     if (!container || !canvas) return;
 
     let active = true;
-    let animations: Array<{ stop: () => void }> = [];
     let scene: ModelScene;
 
     try {
@@ -153,17 +160,11 @@ export function Model({
     );
     resizeObserver.observe(container);
 
-    addDevices(scene, () => active).then(
-      result => {
-        animations = result;
-      },
-      () => active && finish('failed'),
-    );
+    addDevices(scene, () => active).catch(() => active && finish('failed'));
 
     return () => {
       active = false;
       resizeObserver.disconnect();
-      animations.forEach(animation => animation.stop());
       videosRef.current.forEach(video => video.dispose());
       videosRef.current = [];
       scene.dispose();
@@ -171,20 +172,26 @@ export function Model({
     };
   }, [cameraDistance]);
 
+  useEffect(() => {
+    if (!loaded || !show) return;
+    const animations = openDevices();
+    return () => animations.forEach(animation => animation.stop());
+  }, [loaded, show]);
+
   // Play the videos only while the device is on screen
   useEffect(() => {
-    if (!loaded || !inViewport) return;
+    if (!loaded || !show || !inViewport) return;
     const videos = videosRef.current;
     const timer = window.setTimeout(
       () => videos.forEach(video => video.play()),
-      showDelay + 600,
+      showDelay + 900,
     );
 
     return () => {
       clearTimeout(timer);
       videos.forEach(video => video.pause());
     };
-  }, [loaded, inViewport, showDelay]);
+  }, [loaded, show, inViewport, showDelay]);
 
   // Turn the devices a little towards the mouse
   useEffect(() => {
@@ -195,7 +202,7 @@ export function Model({
       if (!scene) return;
       scene.devices.rotation.x = rotationX.get();
       scene.devices.rotation.y = rotationY.get();
-      scene.render();
+      scene.requestRender({ moved: true });
     };
 
     const handleMouseMove = throttle((event: MouseEvent) => {
@@ -217,7 +224,7 @@ export function Model({
   return (
     <div
       className={styles.model}
-      data-loaded={loaded}
+      data-loaded={loaded && show}
       style={cssProps({ delay: numToMs(showDelay) })}
       ref={containerRef}
       role="img"

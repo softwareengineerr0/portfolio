@@ -137,7 +137,10 @@ function useInvertedItems() {
     if (theme !== 'light') return;
     const items = [...document.querySelectorAll<HTMLElement>('[data-navbar-item]')];
 
+    let frame = 0;
+
     const update = () => {
+      frame = 0;
       const darkAreas = [
         ...document.querySelectorAll<HTMLElement>("[data-theme='dark'][data-invert]"),
       ].map(element => element.getBoundingClientRect());
@@ -149,13 +152,18 @@ function useInvertedItems() {
       }
     };
 
-    document.addEventListener('scroll', update);
-    window.addEventListener('resize', update);
+    const requestUpdate = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+
+    document.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
     update();
 
     return () => {
-      document.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      cancelAnimationFrame(frame);
+      document.removeEventListener('scroll', requestUpdate);
+      window.removeEventListener('resize', requestUpdate);
       items.forEach(item => delete item.dataset.theme);
     };
   }, [theme, pathname]);

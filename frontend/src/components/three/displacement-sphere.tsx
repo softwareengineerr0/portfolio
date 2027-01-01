@@ -69,7 +69,7 @@ export function DisplacementSphere() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<SphereScene>(null);
   const reduceMotion = useReducedMotion();
-  const inViewport = useInViewport(canvasRef);
+  const inViewport = useInViewport(canvasRef, { threshold: 0.25 });
   const rotationX = useSpring(0, springConfig);
   const rotationY = useSpring(0, springConfig);
 
@@ -146,6 +146,7 @@ export function DisplacementSphere() {
   useEffect(() => {
     if (reduceMotion || !inViewport) return;
     let frame = 0;
+    let lastTime = 0;
 
     const animate = (now: number) => {
       frame = requestAnimationFrame(animate);
@@ -153,10 +154,13 @@ export function DisplacementSphere() {
       if (!current) return;
 
       const { renderer, scene, camera, sphere, time } = current;
-      time.value = 0.00005 * now;
+      // The same speed on every screen, and no jump after a pause
+      const passed = lastTime ? Math.min(now - lastTime, 50) : 0;
+      lastTime = now;
+      time.value += 0.00005 * passed;
       sphere.rotation.x = rotationX.get();
       sphere.rotation.y = rotationY.get();
-      sphere.rotation.z += 0.001;
+      sphere.rotation.z += 0.00006 * passed;
       renderer.render(scene, camera);
     };
 
