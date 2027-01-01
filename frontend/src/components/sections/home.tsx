@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Footer } from '@/components/layout/footer';
 import { projects } from '@/content/projects';
+import { EducationSection } from './education';
 import { Intro } from './intro';
 import { Profile } from './profile';
 import { ProjectSummary } from './project-summary';
@@ -29,6 +30,7 @@ export function Home() {
         );
       })}
       <Profile id="about" visible={visibleSections.includes('about')} />
+      <EducationSection id="education" visible={visibleSections.includes('education')} />
       <Footer />
     </div>
   );
