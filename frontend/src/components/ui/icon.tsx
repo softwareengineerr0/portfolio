@@ -13,10 +13,13 @@ export type IconName =
   | 'download'
   | 'error'
   | 'github'
+  | 'laptop'
   | 'link'
   | 'instagram'
   | 'linkedin'
   | 'menu'
+  | 'person'
+  | 'school'
   | 'send';
 
 type IconProps = ComponentPropsWithoutRef<'svg'> & { icon: IconName; size?: number };

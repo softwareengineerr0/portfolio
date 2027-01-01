@@ -10,22 +10,6 @@
     top: var(--inset);
     right: var(--inset);
     transform: translate3d(0, 0, 0);
-
-    @media (max-width: 696px), (max-height: 696px) {
-      &:not([data-mobile='true']) {
-        display: none;
-      }
-    }
-
-    &[data-mobile='true'] {
-      --offset: var(--spaceXS);
-      --inset: calc(var(--spaceXL) - var(--offset));
-
-      top: unset;
-      bottom: var(--inset);
-      margin-top: 0;
-      margin-right: 0;
-    }
   }
 
   .circle {

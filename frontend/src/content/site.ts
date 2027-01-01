@@ -11,12 +11,13 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
 };
 
+/** The icons are for the phone menu */
 export const navLinks = [
-  { label: 'Projects', href: '/#project-1' },
-  { label: 'About', href: '/#about' },
-  { label: 'Education', href: '/#education' },
-  { label: 'Contact', href: '/#contact' },
-];
+  { label: 'Projects', href: '/#project-1', icon: 'laptop' },
+  { label: 'About', href: '/#about', icon: 'person' },
+  { label: 'Education', href: '/#education', icon: 'school' },
+  { label: 'Contact', href: '/#contact', icon: 'send' },
+] as const;
 
 /** The icons in the menu. `icon` is the name of a picture in public/icons/icons.svg */
 export const socialLinks = [

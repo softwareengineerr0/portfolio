@@ -2,23 +2,13 @@
 
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type MouseEvent,
-} from 'react';
+import { useEffect, useRef, useSyncExternalStore, type MouseEvent } from 'react';
 import { Monogram } from '@/components/ui/monogram';
-import { Transition } from '@/components/ui/transition';
 import { navLinks, site } from '@/content/site';
 import { useActiveSection } from '@/hooks/use-active-section';
 import { useScrollToHash } from '@/hooks/use-scroll-to-hash';
-import { useWindowSize } from '@/hooks/use-window-size';
-import { cssProps, media, msToNum, numToMs } from '@/lib/style';
-import { tokens } from '@/lib/theme';
 import { NavSignal } from './nav-signal';
-import { NavToggle } from './nav-toggle';
+import { PhoneMenu } from './phone-menu';
 import { SocialLinks } from './social-links';
 import { SoundToggle } from './sound-toggle';
 import { useTheme } from './theme-provider';
@@ -34,11 +24,8 @@ function subscribeToScroll(onChange: () => void) {
 
 export function Navbar() {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { width, height } = useWindowSize();
   const scrollToHash = useScrollToHash();
   const scrolled = useSyncExternalStore(subscribeToScroll, isScrolledDown, () => false);
-  const isMobile = width <= media.mobile || height <= 696;
 
   useInvertedItems();
 
@@ -52,27 +39,16 @@ export function Navbar() {
   const getCurrent = (href: string) => (isCurrent(href) ? 'location' : undefined);
 
   const navListRef = useRef<HTMLDivElement>(null);
-  const mobileListRef = useRef<HTMLDivElement>(null);
   const currentIndex = navLinks.findIndex(({ href }) => isCurrent(href));
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
     const [path, id] = href.split('#');
-    setMenuOpen(false);
 
     if (id && pathname === path) {
       event.preventDefault();
       scrollToHash(`#${id}`);
     }
   };
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false);
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [menuOpen]);
 
   const homeLink = pathname === '/' ? '/#intro' : '/';
 
@@ -87,7 +63,6 @@ export function Navbar() {
       >
         <Monogram highlight />
       </NextLink>
-      <NavToggle onClick={() => setMenuOpen(!menuOpen)} menuOpen={menuOpen} />
       <nav className={styles.nav}>
         <div className={styles.navMenu}>
           <div className={styles.navList} ref={navListRef}>
@@ -108,44 +83,9 @@ export function Navbar() {
         </div>
         <SocialLinks inNavbar />
       </nav>
-      <Transition unmount in={menuOpen} timeout={msToNum(tokens.base.durationL)}>
-        {({ visible }) => (
-          <>
-            <div
-              aria-hidden
-              className={styles.backdrop}
-              data-visible={visible}
-              onClick={() => setMenuOpen(false)}
-            />
-            <nav className={styles.mobileNav} data-visible={visible}>
-              <div className={styles.mobileNavList} ref={mobileListRef}>
-                {navLinks.map(({ label, href }, index) => (
-                  <NextLink
-                    key={label}
-                    href={href}
-                    className={styles.mobileNavLink}
-                    data-visible={visible}
-                    aria-current={getCurrent(href)}
-                    onClick={event => handleClick(event, href)}
-                    style={cssProps({ delay: numToMs(120 + index * 50) })}
-                  >
-                    {label}
-                  </NextLink>
-                ))}
-                <NavSignal listRef={mobileListRef} index={currentIndex} />
-              </div>
-              <SoundToggle isMobile />
-              <ThemeToggle isMobile />
-            </nav>
-          </>
-        )}
-      </Transition>
-      {!isMobile && (
-        <>
-          <SoundToggle data-navbar-item />
-          <ThemeToggle data-navbar-item />
-        </>
-      )}
+      <SoundToggle data-navbar-item />
+      <ThemeToggle data-navbar-item />
+      <PhoneMenu currentIndex={currentIndex} onNavigate={handleClick} />
     </header>
   );
 }

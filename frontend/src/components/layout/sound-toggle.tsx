@@ -5,10 +5,10 @@ import { Button } from '@/components/ui/button';
 import { areSoundsOn, subscribeToSounds, toggleSounds } from '@/lib/sounds';
 import styles from './sound-toggle.module.css';
 
-type SoundToggleProps = { isMobile?: boolean; 'data-navbar-item'?: boolean };
+type SoundToggleProps = { 'data-navbar-item'?: boolean };
 
 /** Turns the sounds of the site on and off. The browser remembers it. */
-export function SoundToggle({ isMobile, ...rest }: SoundToggleProps) {
+export function SoundToggle(props: SoundToggleProps) {
   const isOn = useSyncExternalStore(subscribeToSounds, areSoundsOn, () => true);
   const label = isOn ? 'Turn sounds off' : 'Turn sounds on';
 
@@ -16,11 +16,10 @@ export function SoundToggle({ isMobile, ...rest }: SoundToggleProps) {
     <Button
       iconOnly
       className={styles.toggle}
-      data-mobile={isMobile}
       aria-label={label}
       title={label}
       onClick={toggleSounds}
-      {...rest}
+      {...props}
     >
       <svg
         aria-hidden

@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/button';
 import { useTheme } from './theme-provider';
 import styles from './theme-toggle.module.css';
 
-type ThemeToggleProps = { isMobile?: boolean; 'data-navbar-item'?: boolean };
+type ThemeToggleProps = { 'data-navbar-item'?: boolean };
 
-export function ThemeToggle({ isMobile, ...rest }: ThemeToggleProps) {
+export function ThemeToggle(props: ThemeToggleProps) {
   const maskId = `${useId()}theme-toggle-mask`;
   const { toggleTheme } = useTheme();
 
@@ -15,10 +15,9 @@ export function ThemeToggle({ isMobile, ...rest }: ThemeToggleProps) {
     <Button
       iconOnly
       className={styles.toggle}
-      data-mobile={isMobile}
       aria-label="Change between dark and light"
       onClick={toggleTheme}
-      {...rest}
+      {...props}
     >
       <svg aria-hidden className={styles.svg} width="38" height="38" viewBox="0 0 38 38">
         <defs>
