@@ -109,16 +109,16 @@ export function DisplacementSphere() {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
 
-      // On small screens it keeps its place on the right, but takes less of the width
+      // On small screens it starts at the "w" of "Software", like on a large screen
       const isPhone = width <= media.mobile;
       const isSmall = width <= media.tablet;
       renderer.setPixelRatio(isPhone ? Math.min(window.devicePixelRatio, 1.5) : 1);
-      sphere.scale.setScalar(isPhone ? 0.52 : isSmall ? 0.66 : 1);
+      sphere.scale.setScalar(isPhone ? 0.6 : isSmall ? 0.78 : 1);
 
       // The view is about 53 units high. This is the right edge of the screen.
       const edge = 26.5 * camera.aspect;
-      if (isPhone) sphere.position.set(edge + 10, 11, 0);
-      else if (isSmall) sphere.position.set(edge + 10, 13, 0);
+      if (isPhone) sphere.position.set(edge + 5, 14, 0);
+      else if (isSmall) sphere.position.set(edge + 7, 15, 0);
       else sphere.position.set(22, 16, 0);
 
       renderer.render(scene, camera);
@@ -143,8 +143,8 @@ export function DisplacementSphere() {
     const isLight = theme === 'light';
     const sun = new DirectionalLight(0xffffff, isLight ? 1.8 : 2.4);
     const ambient = new AmbientLight(0xffffff, isLight ? 2.7 : 0.75);
-    // Small screens show only the left side of the sphere, so the light comes from there
-    sun.position.set(window.innerWidth <= media.tablet ? -60 : 100, 100, 200);
+    // Small screens show only the left side of the sphere, so the light comes from the middle
+    sun.position.set(window.innerWidth <= media.tablet ? 0 : 100, 100, 200);
 
     for (const [name, color] of Object.entries(colors[theme])) {
       const tint = current.tints[name as keyof typeof current.tints];
