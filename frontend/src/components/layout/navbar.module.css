@@ -26,6 +26,27 @@
     }
   }
 
+  /* On phones the page scrolls under the logo, so a soft shade keeps it readable */
+  .navbar::before {
+    content: '';
+    display: none;
+    position: fixed;
+    inset: 0 0 auto;
+    height: 96px;
+    background: linear-gradient(var(--background) 35%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--durationM) ease;
+
+    @media (max-width: 696px) {
+      display: block;
+    }
+  }
+
+  .navbar[data-scrolled='true']::before {
+    opacity: 0.94;
+  }
+
   .logo {
     display: flex;
     position: relative;
@@ -102,145 +123,92 @@
     }
   }
 
-  .navIcons {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    z-index: var(--zIndex2);
-
-    @media (max-width: 696px), (max-height: 696px) {
-      flex-direction: row;
-      position: absolute;
-      bottom: var(--spaceXL);
-      left: var(--spaceXL);
-    }
-
-    @media (max-width: 820px) and (max-height: 420px) {
-      left: var(--spaceL);
-      transform: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-  }
-
-  .navIconLink {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--spaceS);
-    width: var(--space2XL);
-    height: var(--space2XL);
-    color: var(--textLight);
-    transition: color var(--durationM) var(--bezierFastoutSlowin);
-
-    &:hover,
-    &:active {
-      color: var(--primary);
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition:
-        color var(--durationM) ease,
-        scale 0.45s cubic-bezier(0.34, 1.5, 0.64, 1);
-
-      &:hover {
-        scale: 1.2;
-      }
-    }
-  }
-
-  .navIcon {
-    fill: currentColor;
-    transition: fill var(--durationM) ease;
-  }
-
+  .backdrop,
   .mobileNav {
-    --backdrop: blur(24px) saturate(120%);
-
+    display: none;
     position: fixed;
     inset: 0;
-    background: color-mix(in lab, var(--background) 70%, transparent);
-    transform: translate3d(0, -100%, 0);
-    transition-property: background;
-    transition-duration: var(--durationL);
-    transition-timing-function: var(--bezierFastoutSlowin);
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    -webkit-backdrop-filter: var(--backdrop);
-    backdrop-filter: var(--backdrop);
 
     @media (max-width: 696px), (max-height: 696px) {
-      display: flex;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition-property: transform, background;
-    }
-
-    &[data-visible='true'] {
-      transform: none;
+      display: block;
     }
   }
 
-  .mobileNavLink {
-    width: 100%;
-    font-size: var(--headerNavFontSize);
-    text-align: center;
-    text-decoration: none;
-    color: var(--textBody);
-    padding: var(--spaceL);
+  /* The page stays visible behind the menu. A tap on it closes the menu. */
+  .backdrop {
+    background: color-mix(in lab, var(--black) 45%, transparent);
     opacity: 0;
-    transition-property: opacity;
-    transition-duration: var(--durationS);
-    transition-timing-function: var(--bezierFastoutSlowin);
-    transition-delay: var(--transitionDelay);
-    position: relative;
-    top: calc(var(--spaceM) * -1);
+    transition: opacity var(--durationL) var(--bezierFastoutSlowin);
+
+    &[data-visible='true'] {
+      opacity: 1;
+    }
+  }
+
+  /* A panel that comes down over the top part of the screen */
+  .mobileNav {
+    bottom: auto;
+    height: 40dvh;
+    min-height: 316px;
+    padding: 92px var(--spaceOuter) var(--spaceL);
+    background: color-mix(in lab, var(--background) 94%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(130%);
+    backdrop-filter: blur(24px) saturate(130%);
+    border-bottom: 1px solid color-mix(in lab, var(--text) 12%, transparent);
+    opacity: 0;
+    transition: opacity var(--durationM) ease;
 
     @media (prefers-reduced-motion: no-preference) {
-      transition-property: transform, opacity;
-      transform: translate3d(0, calc(var(--spaceXL) * -1), 0);
-    }
-
-    @media (max-width: 820px) and (max-height: 420px) {
-      top: auto;
-    }
-
-    @media (max-width: 400px), (max-height: 360px) {
-      --headerNavFontSize: calc((18 / 16) * 1rem);
-    }
-
-    &::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      right: var(--space3XL);
-      left: var(--space3XL);
-      height: 4px;
-      background: var(--accent);
-      transform: scaleX(0) translateY(-1px);
-      transform-origin: right;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      &::after {
-        transition: transform var(--durationM) var(--bezierFastoutSlowin);
-      }
-    }
-
-    &[aria-current]::after {
-      transform: scaleX(1) translateY(-1px);
-      transform-origin: left;
+      opacity: 1;
+      transform: translate3d(0, -101%, 0);
+      transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
     }
 
     &[data-visible='true'] {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  .mobileNavList {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: max-content;
+    height: 100%;
+    margin-left: 18px;
+  }
+
+  .mobileNavLink {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    min-height: 44px;
+    padding: 0 var(--spaceXL) 0 var(--spaceL);
+    font-size: 20px;
+    font-weight: var(--fontWeightMedium);
+    line-height: 1;
+    text-decoration: none;
+    color: color-mix(in lab, var(--text) 62%, transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease var(--delay);
+
+    @media (prefers-reduced-motion: no-preference) {
+      translate: -14px 0;
+      transition:
+        opacity 0.4s ease var(--delay),
+        translate 0.5s var(--bezierFastoutSlowin) var(--delay);
+    }
+
+    &[aria-current] {
+      color: var(--textTitle);
+      -webkit-text-stroke: 0.5px currentColor;
+    }
+
+    &[data-visible='true'] {
+      opacity: 1;
+      translate: none;
     }
   }
 }

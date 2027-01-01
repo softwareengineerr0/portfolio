@@ -2,11 +2,16 @@
 
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { Icon } from '@/components/ui/icon';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type MouseEvent,
+} from 'react';
 import { Monogram } from '@/components/ui/monogram';
 import { Transition } from '@/components/ui/transition';
-import { navLinks, site, socialLinks } from '@/content/site';
+import { navLinks, site } from '@/content/site';
 import { useActiveSection } from '@/hooks/use-active-section';
 import { useScrollToHash } from '@/hooks/use-scroll-to-hash';
 import { useWindowSize } from '@/hooks/use-window-size';
@@ -14,16 +19,25 @@ import { cssProps, media, msToNum, numToMs } from '@/lib/style';
 import { tokens } from '@/lib/theme';
 import { NavSignal } from './nav-signal';
 import { NavToggle } from './nav-toggle';
+import { SocialLinks } from './social-links';
 import { SoundToggle } from './sound-toggle';
 import { useTheme } from './theme-provider';
 import { ThemeToggle } from './theme-toggle';
 import styles from './navbar.module.css';
+
+const isScrolledDown = () => window.scrollY > 120;
+
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener('scroll', onChange, { passive: true });
+  return () => window.removeEventListener('scroll', onChange);
+}
 
 export function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const { width, height } = useWindowSize();
   const scrollToHash = useScrollToHash();
+  const scrolled = useSyncExternalStore(subscribeToScroll, isScrolledDown, () => false);
   const isMobile = width <= media.mobile || height <= 696;
 
   useInvertedItems();
@@ -38,6 +52,7 @@ export function Navbar() {
   const getCurrent = (href: string) => (isCurrent(href) ? 'location' : undefined);
 
   const navListRef = useRef<HTMLDivElement>(null);
+  const mobileListRef = useRef<HTMLDivElement>(null);
   const currentIndex = navLinks.findIndex(({ href }) => isCurrent(href));
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -50,10 +65,19 @@ export function Navbar() {
     }
   };
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [menuOpen]);
+
   const homeLink = pathname === '/' ? '/#intro' : '/';
 
   return (
-    <header className={styles.navbar}>
+    <header className={styles.navbar} data-scrolled={scrolled}>
       <NextLink
         href={homeLink}
         data-navbar-item
@@ -82,30 +106,38 @@ export function Navbar() {
           </div>
           <NavSignal listRef={navListRef} index={currentIndex} />
         </div>
-        <SocialLinks desktop />
+        <SocialLinks inNavbar />
       </nav>
       <Transition unmount in={menuOpen} timeout={msToNum(tokens.base.durationL)}>
         {({ visible }) => (
-          <nav className={styles.mobileNav} data-visible={visible}>
-            {navLinks.map(({ label, href }, index) => (
-              <NextLink
-                key={label}
-                href={href}
-                className={styles.mobileNavLink}
-                data-visible={visible}
-                aria-current={getCurrent(href)}
-                onClick={event => handleClick(event, href)}
-                style={cssProps({
-                  transitionDelay: numToMs(msToNum(tokens.base.durationS) + index * 50),
-                })}
-              >
-                {label}
-              </NextLink>
-            ))}
-            <SocialLinks />
-            <SoundToggle isMobile />
-            <ThemeToggle isMobile />
-          </nav>
+          <>
+            <div
+              aria-hidden
+              className={styles.backdrop}
+              data-visible={visible}
+              onClick={() => setMenuOpen(false)}
+            />
+            <nav className={styles.mobileNav} data-visible={visible}>
+              <div className={styles.mobileNavList} ref={mobileListRef}>
+                {navLinks.map(({ label, href }, index) => (
+                  <NextLink
+                    key={label}
+                    href={href}
+                    className={styles.mobileNavLink}
+                    data-visible={visible}
+                    aria-current={getCurrent(href)}
+                    onClick={event => handleClick(event, href)}
+                    style={cssProps({ delay: numToMs(120 + index * 50) })}
+                  >
+                    {label}
+                  </NextLink>
+                ))}
+                <NavSignal listRef={mobileListRef} index={currentIndex} />
+              </div>
+              <SoundToggle isMobile />
+              <ThemeToggle isMobile />
+            </nav>
+          </>
         )}
       </Transition>
       {!isMobile && (
@@ -115,26 +147,6 @@ export function Navbar() {
         </>
       )}
     </header>
-  );
-}
-
-function SocialLinks({ desktop }: { desktop?: boolean }) {
-  return (
-    <div className={styles.navIcons}>
-      {socialLinks.map(({ label, href, icon }) => (
-        <a
-          key={label}
-          data-navbar-item={desktop || undefined}
-          className={styles.navIconLink}
-          aria-label={label}
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Icon className={styles.navIcon} icon={icon} />
-        </a>
-      ))}
-    </div>
   );
 }
 
