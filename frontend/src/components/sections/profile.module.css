@@ -36,7 +36,7 @@
 
 .content {
   display: grid;
-  grid-template-columns: 1fr 50%;
+  grid-template-columns: 50% 1fr;
   grid-column-gap: var(--space2XL);
   max-width: var(--maxWidthL);
   width: 100%;
@@ -58,6 +58,15 @@
   /* On small screens: the label, the text, the photo and then the button */
   @media (max-width: 1040px) {
     display: contents;
+  }
+}
+
+/* On large screens the photo is on the left and the text on the right */
+.text {
+  @media (min-width: 1041px) {
+    order: 1;
+    align-self: center;
+    margin-bottom: 0;
   }
 }
 
@@ -124,7 +133,6 @@
 }
 
 .tag {
-  margin-top: 64px;
   margin-bottom: 40px;
   display: grid;
   grid-template-columns: var(--space4XL) 1fr;
@@ -133,7 +141,6 @@
 
   @media (max-width: 1040px) {
     order: -1;
-    margin-top: 0;
     margin-bottom: var(--spaceXL);
   }
 }

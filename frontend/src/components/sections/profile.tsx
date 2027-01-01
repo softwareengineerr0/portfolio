@@ -12,6 +12,7 @@ import { Text } from '@/components/ui/text';
 import { Transition } from '@/components/ui/transition';
 import { about } from '@/content/about';
 import { useScrollToHash } from '@/hooks/use-scroll-to-hash';
+import { classes } from '@/lib/style';
 import styles from './profile.module.css';
 
 type ProfileProps = { id: string; visible: boolean };
@@ -34,7 +35,7 @@ export function Profile({ id, visible: sectionVisible }: ProfileProps) {
       <Transition in={sectionVisible || focused}>
         {({ visible }) => (
           <div className={styles.content}>
-            <div className={styles.column}>
+            <div className={classes(styles.column, styles.text)}>
               <Heading
                 className={styles.title}
                 data-visible={visible}
