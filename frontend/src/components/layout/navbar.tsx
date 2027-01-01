@@ -36,12 +36,11 @@ export function Navbar() {
   // The menu follows the page: the section in the middle of the screen is active.
   // Every project belongs to the Projects item.
   const activeSection = useActiveSection(pathname).replace(/^project-.*/, 'project-1');
-  const isCurrent = (href: string) =>
-    href.includes('#')
-      ? Boolean(activeSection) && href === `${pathname}#${activeSection}`
-      : pathname.startsWith(href);
-  const getCurrent = (href: string) =>
-    isCurrent(href) ? (href.includes('#') ? 'location' : 'page') : undefined;
+  const currentHref = pathname.startsWith('/projects')
+    ? '/#project-1'
+    : activeSection && `${pathname}#${activeSection}`;
+  const isCurrent = (href: string) => href === currentHref;
+  const getCurrent = (href: string) => (isCurrent(href) ? 'location' : undefined);
 
   const navListRef = useRef<HTMLDivElement>(null);
   const currentIndex = navLinks.findIndex(({ href }) => isCurrent(href));
