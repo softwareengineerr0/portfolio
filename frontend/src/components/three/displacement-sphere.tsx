@@ -4,6 +4,7 @@ import { useReducedMotion, useSpring } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import {
   AmbientLight,
+  Color,
   DirectionalLight,
   LinearSRGBColorSpace,
   Mesh,
@@ -23,6 +24,12 @@ import { throttle } from '@/lib/utils';
 import { fragmentShader, vertexShader } from './displacement-sphere-shaders';
 import styles from './displacement-sphere.module.css';
 
+/** The colours of the sphere: its smooth parts, its sides and its folds */
+const colors = {
+  dark: { softColor: '#6a92f5', mainColor: '#3f78ff', deepColor: '#2350ee' },
+  light: { softColor: '#9dbcff', mainColor: '#4a80ff', deepColor: '#1f50e6' },
+};
+
 const springConfig = { stiffness: 30, damping: 20, mass: 2 };
 
 type SphereScene = {
@@ -31,6 +38,7 @@ type SphereScene = {
   scene: Scene;
   sphere: Mesh;
   time: { value: number };
+  tints: Record<keyof (typeof colors)['dark'], { value: Color }>;
 };
 
 function createSphereScene(canvas: HTMLCanvasElement): SphereScene {
@@ -48,10 +56,16 @@ function createSphereScene(canvas: HTMLCanvasElement): SphereScene {
   camera.position.z = 52;
 
   const time = { value: 0 };
+  const tints = {
+    softColor: { value: new Color() },
+    mainColor: { value: new Color() },
+    deepColor: { value: new Color() },
+  };
   const material = new MeshPhongMaterial();
   material.onBeforeCompile = shader => {
     shader.uniforms = UniformsUtils.merge([shader.uniforms]);
     shader.uniforms.time = time;
+    Object.assign(shader.uniforms, tints);
     shader.vertexShader = vertexShader;
     shader.fragmentShader = fragmentShader;
   };
@@ -60,7 +74,7 @@ function createSphereScene(canvas: HTMLCanvasElement): SphereScene {
   const scene = new Scene();
   scene.add(sphere);
 
-  return { renderer, camera, scene, sphere, time };
+  return { renderer, camera, scene, sphere, time, tints };
 }
 
 /** The moving 3D ball behind the name on the home page */
@@ -119,9 +133,14 @@ export function DisplacementSphere() {
     if (!current) return;
 
     const isLight = theme === 'light';
-    const sun = new DirectionalLight(0xffffff, isLight ? 1.8 : 2);
-    const ambient = new AmbientLight(0xffffff, isLight ? 2.7 : 0.4);
+    const sun = new DirectionalLight(0xffffff, isLight ? 1.8 : 2.4);
+    const ambient = new AmbientLight(0xffffff, isLight ? 2.7 : 0.75);
     sun.position.set(100, 100, 200);
+
+    for (const [name, color] of Object.entries(colors[theme])) {
+      const tint = current.tints[name as keyof typeof current.tints];
+      tint.value.setStyle(color, LinearSRGBColorSpace);
+    }
 
     current.scene.add(sun, ambient);
     current.renderer.render(current.scene, current.camera);

@@ -100,7 +100,7 @@
     left: 5px;
     width: 2px;
     background: linear-gradient(
-      var(--primary),
+      var(--line),
       color-mix(in lab, var(--text) 16%, transparent) 30%,
       transparent
     );
@@ -159,8 +159,8 @@
   }
 
   &[data-current='true']::before {
-    background: var(--primary);
-    border-color: var(--primary);
+    background: var(--line);
+    border-color: var(--line);
   }
 }
 
@@ -199,8 +199,7 @@
 /* The line under the name grows when you point at it */
 .schoolName {
   padding-bottom: 2px;
-  background: linear-gradient(var(--primary), var(--primary)) no-repeat left bottom / 0
-    2px;
+  background: linear-gradient(var(--line), var(--line)) no-repeat left bottom / 0 2px;
 
   a:is(:hover, :focus-visible) > & {
     background-size: 100% 2px;
@@ -274,7 +273,7 @@
   }
 
   &::after {
-    background: var(--primary);
+    background: var(--line);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.9s var(--bezierFastoutSlowin) var(--delay);

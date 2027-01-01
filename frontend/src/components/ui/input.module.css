@@ -3,7 +3,7 @@
 @layer components {
   .container {
     --inputFontSize: calc((16 / 16) * 1rem);
-    --inputFocusColor: var(--primary);
+    --inputFocusColor: var(--line);
     --inputUnderlineColor: color-mix(in lab, var(--text) 20%, transparent);
 
     position: relative;
@@ -44,7 +44,7 @@
     }
 
     &::-webkit-contacts-auto-fill-button:hover {
-      background-color: var(--primary);
+      background-color: var(--line);
     }
 
     @media (prefers-reduced-motion: reduce) {

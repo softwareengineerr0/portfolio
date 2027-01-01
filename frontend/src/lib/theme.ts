@@ -112,8 +112,12 @@ const responsive: Record<keyof typeof media, Tokens> = {
 const dark: Tokens = {
   background: 'oklch(17.76% 0 0)',
   backgroundLight: 'oklch(21.78% 0 0)',
-  primary: 'oklch(84.42% 0.19 202.24)',
-  accent: 'oklch(84.42% 0.19 202.24)',
+  // Soft blues that go with the royal blue of the 3D ball, but stay calmer
+  primary: '#a9c1f2',
+  accent: '#8eadee',
+  line: '#a9c1f2',
+  button: '#b7cbf5',
+  buttonText: '#14203d',
   error: 'oklch(65.91% 0.249 13.76)',
   text: 'var(--white)',
   textTitle: 'var(--text)',
@@ -124,8 +128,11 @@ const dark: Tokens = {
 const light: Tokens = {
   background: 'oklch(96.12% 0 0)',
   backgroundLight: 'var(--white)',
-  primary: 'var(--black)',
-  accent: 'oklch(84.42% 0.19 202.24)',
+  primary: '#4768ab',
+  accent: '#9dbaf5',
+  line: '#82a2e8',
+  button: '#bdd0f8',
+  buttonText: '#14203d',
   error: 'oklch(63.17% 0.259 25.41)',
   text: 'var(--black)',
   textTitle: 'color-mix(in lab, var(--text) 90%, transparent)',

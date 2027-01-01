@@ -84,7 +84,7 @@
     height: 2px;
     background: linear-gradient(
       90deg,
-      var(--primary),
+      var(--line),
       color-mix(in lab, var(--text) 16%, transparent)
     );
   }
@@ -120,7 +120,7 @@
   width: 44px;
   height: 44px;
   margin-bottom: var(--spaceS);
-  border: 2px solid var(--primary);
+  border: 2px solid var(--line);
   border-radius: 50%;
   color: var(--primary);
   font-weight: var(--fontWeightMedium);

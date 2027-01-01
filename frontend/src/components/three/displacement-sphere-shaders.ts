@@ -261,6 +261,9 @@ uniform float time;
 varying vec2 vUv;
 varying vec3 newPosition;
 varying float noise;
+uniform vec3 softColor;
+uniform vec3 mainColor;
+uniform vec3 deepColor;
 
 #include <common>
 #include <packing>
@@ -294,7 +297,12 @@ void main() {
 
   vec3 color = vec3(vUv * (0.2 - 2.0 * noise), 1.0);
   vec3 finalColors = vec3(color.b * 1.5, color.r, color.r);
-  vec4 diffuseColor = vec4(cos(finalColors * noise * 3.0), 1.0);
+  vec3 waves = cos(finalColors * noise * 3.0);
+  // 0 on the smooth parts, and up to 2 inside the folds
+  float fold = 1.0 - waves.r;
+  vec3 tint = mix(softColor, mainColor, smoothstep(0.0, 0.7, fold));
+  tint = mix(tint, deepColor, smoothstep(0.6, 1.7, fold));
+  vec4 diffuseColor = vec4(tint * max(waves.g, 0.0), 1.0);
   ReflectedLight reflectedLight = ReflectedLight(vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0));
   vec3 totalEmissiveRadiance = emissive;
 
