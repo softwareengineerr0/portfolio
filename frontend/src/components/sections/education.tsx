@@ -3,6 +3,7 @@
 import NextImage from 'next/image';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CountUp } from '@/components/ui/count-up';
 import { DecoderText } from '@/components/ui/decoder-text';
 import { Divider } from '@/components/ui/divider';
 import { Heading } from '@/components/ui/heading';
@@ -88,7 +89,11 @@ function Entry({ item, index }: { item: Education; index: number }) {
         </div>
         {result && (
           <p className={styles.result}>
-            <span className={styles.resultValue}>{result.value}</span>
+            <CountUp
+              className={styles.resultValue}
+              value={result.value}
+              delay={300 + index * 160}
+            />
             <span className={styles.resultLabel}>{result.label}</span>
           </p>
         )}

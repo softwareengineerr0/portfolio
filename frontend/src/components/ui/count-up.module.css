@@ -1,0 +1,19 @@
+@layer theme, base, components, layout, utilities;
+
+@layer components {
+  .container {
+    position: relative;
+    display: inline-grid;
+    justify-items: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .space,
+  .number {
+    grid-area: 1 / 1;
+  }
+
+  .space {
+    visibility: hidden;
+  }
+}
