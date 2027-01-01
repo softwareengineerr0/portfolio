@@ -65,38 +65,34 @@
     font-size: var(--headerNavFontSize);
     text-decoration: none;
     position: relative;
-    transition: color var(--durationS) ease 0.1s;
     line-height: 1;
     display: inline-flex;
     align-items: center;
+    transition: color var(--durationM) ease;
 
-    &:hover,
-    &:active,
     &[aria-current] {
       color: var(--textTitle);
     }
 
-    &::after {
-      content: '';
-      position: absolute;
-      inset-inline-start: var(--spaceS);
-      inset-inline-end: var(--spaceS);
-      block-size: 4px;
-      background: var(--accent);
-      transform: scaleY(0) translateZ(0);
-      transform-origin: bottom;
+    &:hover,
+    &:focus-visible {
+      color: var(--primary);
     }
 
+    /* Grows softly under the mouse. The line stays on the section that you are reading. */
     @media (prefers-reduced-motion: no-preference) {
-      &::after {
-        transition: transform var(--durationM) var(--bezierFastoutSlowin);
-      }
-    }
+      transition:
+        color var(--durationM) ease,
+        scale 0.45s cubic-bezier(0.34, 1.5, 0.64, 1);
 
-    &:not([aria-current]):hover::after,
-    &:not([aria-current]):active::after {
-      transform: scaleY(1) translateZ(0);
-      transform-origin: top;
+      &:hover,
+      &:focus-visible {
+        scale: 1.22;
+      }
+
+      &:active {
+        scale: 1.1;
+      }
     }
   }
 
@@ -112,6 +108,8 @@
     transform: translateY(var(--top, 0)) scaleY(var(--length, 0));
     transform-origin: top;
     pointer-events: none;
+    /* Behind the word, so it is always easy to read */
+    z-index: -1;
 
     &[data-visible='true'] {
       opacity: 1;
@@ -160,7 +158,17 @@
 
     &:hover,
     &:active {
-      color: var(--accent);
+      color: var(--primary);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        color var(--durationM) ease,
+        scale 0.45s cubic-bezier(0.34, 1.5, 0.64, 1);
+
+      &:hover {
+        scale: 1.2;
+      }
     }
   }
 
@@ -245,9 +253,6 @@
       }
     }
 
-    &:hover::after,
-    &:active::after,
-    &:focus::after,
     &[aria-current]::after {
       transform: scaleX(1) translateY(-1px);
       transform-origin: left;
