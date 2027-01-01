@@ -14,6 +14,7 @@ export type IconName =
   | 'error'
   | 'github'
   | 'link'
+  | 'instagram'
   | 'linkedin'
   | 'menu'
   | 'send';

@@ -55,7 +55,7 @@ export function Intro({ id, scrollIndicatorHidden }: IntroProps) {
               </h1>
               <Heading level={0} as="h2" className={styles.title}>
                 <VisuallyHidden className={styles.label}>
-                  {[site.role, ...site.disciplines].join(', ')}
+                  {[site.title, ...site.disciplines.slice(1)].join(', ')}
                 </VisuallyHidden>
                 <span aria-hidden className={styles.row}>
                   <span

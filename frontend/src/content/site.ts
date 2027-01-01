@@ -1,9 +1,9 @@
 /** Your name, links and menu. Change them here and the whole site updates. */
 export const site = {
   name: 'Muhammad Umair',
-  role: 'Engineer',
-  /** These words change one by one on the home page */
-  disciplines: ['Developer', 'Builder', 'Learner'],
+  role: 'Software',
+  /** These words change one by one on the home page. It starts with "Software + Engineer". */
+  disciplines: ['Engineer', 'Developer', 'Builder', 'Learner'],
   title: 'Software Engineer',
   description:
     'Portfolio of Muhammad Umair, a full-stack developer and final-year software engineering student.',
@@ -25,5 +25,10 @@ export const socialLinks = [
     label: 'LinkedIn',
     href: 'https://www.linkedin.com/in/muhammad-umair-233a023ba/',
     icon: 'linkedin',
+  },
+  {
+    label: 'Instagram',
+    href: 'https://www.instagram.com/software_______engineer/',
+    icon: 'instagram',
   },
 ] as const;
