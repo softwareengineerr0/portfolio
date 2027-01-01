@@ -152,10 +152,56 @@
   }
 }
 
+/* A soft light behind the photo that breathes slowly */
+.photo {
+  --glow: 0.5;
+
+  position: relative;
+  width: 100%;
+
+  [data-theme='light'] & {
+    --glow: 0.65;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 4% -2% -4%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in lab, var(--accent) 75%, transparent),
+      transparent
+    );
+    scale: 1.35 1.25;
+    opacity: 0;
+    transition: opacity 1.6s ease 1.2s;
+  }
+
+  &[data-visible='true']::before {
+    opacity: var(--glow);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: glow 7s ease-in-out 3s infinite alternate;
+    }
+  }
+}
+
+/* The same cut corner as the buttons */
 .image {
   position: relative;
   width: 100%;
   overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
+
+  & img {
+    @media (prefers-reduced-motion: no-preference) {
+      transition: scale 1.2s var(--bezierFastoutSlowin);
+    }
+  }
+
+  &:hover img {
+    scale: 1.03;
+  }
 }
 
 .button {
@@ -165,5 +211,11 @@
   &[data-visible='true'] {
     transform: none;
     opacity: 1;
+  }
+}
+
+@keyframes glow {
+  to {
+    opacity: calc(var(--glow) * 0.55);
   }
 }

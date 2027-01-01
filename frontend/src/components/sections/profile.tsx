@@ -45,19 +45,11 @@ export function Profile({ id, visible: sectionVisible }: ProfileProps) {
               <Heading className={styles.lead} data-visible={visible} level={4} as="p">
                 {about.lead}
               </Heading>
-              {about.paragraphs.map(paragraph => (
-                <Text
-                  key={paragraph}
-                  className={styles.description}
-                  data-visible={visible}
-                  size="m"
-                  as="p"
-                >
-                  {paragraph}
-                </Text>
-              ))}
+              <Text className={styles.description} data-visible={visible} as="p">
+                {about.text}
+              </Text>
               <dl className={styles.facts} data-visible={visible}>
-                {about.facts.map(({ label, value }) => (
+                {about.skills.map(({ label, value }) => (
                   <div className={styles.fact} key={label}>
                     <dt>{label}</dt>
                     <dd>{value}</dd>
@@ -86,14 +78,16 @@ export function Profile({ id, visible: sectionVisible }: ProfileProps) {
                   About me
                 </div>
               </div>
-              <div className={styles.image}>
-                <Image
-                  reveal
-                  delay={100}
-                  src={profileImage}
-                  sizes="(max-width: 696px) 100vw, 480px"
-                  alt={about.photoDescription}
-                />
+              <div className={styles.photo} data-visible={visible}>
+                <div className={styles.image}>
+                  <Image
+                    reveal
+                    delay={100}
+                    src={profileImage}
+                    sizes="(max-width: 696px) 100vw, 480px"
+                    alt={about.photoDescription}
+                  />
+                </div>
               </div>
             </div>
           </div>
