@@ -184,6 +184,8 @@
 
   &::before {
     content: '';
+    /* The glow lies over the button below, so taps have to go through it */
+    pointer-events: none;
     position: absolute;
     inset: 4% -2% -4%;
     background: radial-gradient(
@@ -225,6 +227,8 @@
 
 .button {
   @media (max-width: 1040px) {
+    position: relative;
+    z-index: 1;
     order: 2;
     justify-self: start;
   }
